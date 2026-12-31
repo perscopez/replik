@@ -1,0 +1,13 @@
+#!/bin/zsh
+# sizes <name> <tile width> <WxH>…   on a running, seeded lab: the six dashboard views, an opened word and the reading page at each size; runs check.js on each, one contact sheet per size
+setopt null_glob; KIT=${0:A:h}; RUN=${REPLIK_RUN:-/tmp/replik-lab}; N=$1; TILE=$2; shift 2; k() { $KIT/k $N "$@"; }; CH=$(cat $KIT/check.js); O=$RUN/$N/shots
+TEXT=${TEXT:-metin:hard1}; rm -f $O/*.png; t=$(k open "pages/oku.html?id=${TEXT/:/%3A}"); sleep .6
+look() { r=$(T=20 k eval "$CH" ${2-0}); [[ $r == *ok* && ${#r} -lt 8 ]] || { echo "  $1"; echo "$r" | jq -r 'to_entries[]|"     \(.key): \(.value|join("\n          "))"' 2>/dev/null || echo "     $r"; }; k shot $1 ${2-0} >/dev/null; }
+for s in "$@"; do w=${s%x*}; w=${(l:4::0:)w}; echo "== $s"; k size $s >/dev/null; k size $s $t >/dev/null; sleep .4; i=1
+  for v in bugun sahneler kelimeler kitaplik kesfet ayarlar; do k go "#$v" >/dev/null; sleep .35; k eval 'scrollTo(0,0); return 1' >/dev/null; look $w-$i-$v; i=$((i+1)); done
+  k go '#kelimeler' >/dev/null; k eval 'const b=[...document.querySelectorAll(".w-row")].find(x=>x.textContent.includes("Donaudampf")); b?.click(); await new Promise(r=>setTimeout(r,400)); b?.scrollIntoView(); return !!b' >/dev/null; look $w-7-wort
+  k eval 'document.querySelector(".w-row[aria-expanded=true]")?.click(); return 1' >/dev/null
+  look $w-8-oku $t
+done
+for s in "$@"; do w=${s%x*}; w=${(l:4::0:)w}; f=($O/$w-*.png); ffmpeg -loglevel error -y -pattern_type glob -i "$O/$w-*.png" -vf "scale=$TILE:-2:flags=lanczos,tile=4x2:padding=10:margin=6:color=0x808080" -frames:v 1 $RUN/$N/sheet-$w.png && echo $RUN/$N/sheet-$w.png; done
+echo "errors: $(k errors | tr -d '\n ')"

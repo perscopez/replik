@@ -1,0 +1,47 @@
+1
+00:00:00,300 --> 00:00:02,698
+Guten Abend und herzlich willkommen.
+
+2
+00:00:02,848 --> 00:00:04,044
+Mein Name ist Anna.
+
+3
+00:00:04,194 --> 00:00:06,946
+Ich rufe dich morgen früh noch einmal an.
+
+4
+00:00:07,096 --> 00:00:10,770
+Gestern habe ich meine Schwester vom Bahnhof abgeholt.
+
+5
+00:00:10,920 --> 00:00:12,823
+Sie wartet immer auf den Bus.
+
+6
+00:00:12,973 --> 00:00:15,230
+Kannst du bitte die Tür aufmachen?
+
+7
+00:00:15,380 --> 00:00:16,788
+Es ist sehr warm hier.
+
+8
+00:00:16,938 --> 00:00:21,036
+Wir freuen uns auf das Wochenende, weil wir ans Meer fahren.
+
+9
+00:00:21,186 --> 00:00:23,726
+Er stellt sich den neuen Nachbarn vor.
+
+10
+00:00:23,876 --> 00:00:26,275
+Das geht mir langsam auf die Nerven.
+
+11
+00:00:26,425 --> 00:00:29,744
+Entweder kommst du mit, oder du bleibst zu Hause.
+
+12
+00:00:29,894 --> 00:00:33,922
+Der Film fängt um acht Uhr an und hört erst um elf Uhr auf.

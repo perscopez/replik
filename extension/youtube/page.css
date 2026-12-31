@@ -1,0 +1,30 @@
+/* While Zeile shows the line, the site's own caption window would only repeat it. */
+html[data-zeile] #movie_player .ytp-caption-window-container,
+html[data-zeile] .jwplayer .jw-captions,
+html[data-zeile] .video-js .vjs-text-track-display,
+html[data-zeile] .plyr .plyr__captions,
+html[data-zeile] .artplayer-app .art-subtitle,
+html[data-zeile] .rp .rp__caption-layer,
+html[data-zeile] .shaka-text-container,
+html[data-zeile] .vds-captions,
+html[data-zeile] media-captions,
+html[data-zeile] .dplayer-subtitle,
+html[data-zeile] .fluid_subtitles_container { display: none !important; }
+html[data-zeile] video::cue { color: transparent !important; background: transparent !important; text-shadow: none !important; }
+
+/* m.youtube.com held upright: line and list under the picture (phone.js). */
+#zeile-phone { display: flex; flex-direction: column; position: relative; z-index: 0; height: max(410px, calc(100svh - var(--top, 267px) - 28px)); }
+#zeile-phone:not(:has(> #zeile-panel:not(.shut))) { height: auto; }
+
+/* m.youtube.com held sideways. An iPhone's full screen shows the bare video and nothing else, so the picture fills the window here, with the
+   line on it, and stays there. The panel waits until the phone is held upright again.
+   The page behind it is just long enough for one swipe, which makes Safari fold its bars away. */
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-zeile] body { background: #000 !important; }
+  html[data-zeile] :is(#header-bar, .mobile-topbar-header-background) { display: none !important; }
+  html[data-zeile] #zeile-phone { display: none !important; }
+  html[data-zeile] .watch-below-the-player { visibility: hidden !important; }
+  html[data-zeile] #player-container-id { position: fixed !important; top: 0 !important; }
+  html[data-zeile] .player-container .player-size { height: 100dvh !important; max-height: none !important; padding-bottom: 0 !important; }
+  html[data-zeile] ytm-app { padding-top: 0 !important; height: calc(100lvh + 200px) !important; min-height: 0 !important; overflow-y: clip !important; }
+}

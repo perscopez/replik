@@ -1,0 +1,312 @@
+# Function words, written by hand: word, class, Turkish, note, forms. "@x" = regular determiner endings.
+sein	v	olmak; -dir	bin, bist, ist, sind, seid · war · ist gewesen	
+haben	v	sahip olmak; var olmak	geçmiş zaman yardımcısı: ich habe gemacht = yaptım	
+werden	v	olmak; -ecek; -ilmek	isim/sıfatla “olmak”, Infinitiv ile gelecek zaman, Partizip II ile edilgen	
+können	v	-ebilmek; bilmek	yapabilme, olasılık	
+müssen	v	zorunda olmak; -meli	zorunluluk · nicht müssen = zorunda olmamak	
+sollen	v	-meli; -sin; -mesi gerekmek	başkasının isteği ya da tavsiye · “er soll … sein” = “… imiş”	
+wollen	v	istemek	niyet, istek	
+dürfen	v	izni olmak; -ebilmek	izin · nicht dürfen = yasak olmak	
+mögen	v	sevmek; hoşlanmak	möchte = istemek (kibar)	möchte:k2 möchten:k2 möchtest:k2 möchtet:k2
+lassen	v	bırakmak; -tirmek; izin vermek	Infinitiv ile ettirgen: reparieren lassen = tamir ettirmek	
+ich	p	ben	1. tekil · Nominativ	
+mich	p	beni; kendimi	ich → Akkusativ	
+mir	p	bana; kendime	ich → Dativ	
+du	p	sen	2. tekil · Nominativ	
+dich	p	seni; kendini	du → Akkusativ	
+dir	p	sana; kendine	du → Dativ	
+er	p	o (eril)	3. tekil, eril · Nominativ	
+ihn	p	onu (eril)	er → Akkusativ	
+ihm	p	ona (eril/nötr)	er / es → Dativ	
+sie	p	o (dişil); onlar; onu; onları	Nominativ = Akkusativ · fiil tekilse “o”, çoğulsa “onlar”	
+Sie	p	siz (resmî); sizi	resmî hitap · Nominativ = Akkusativ, hep büyük harf	
+es	p	o (nötr); onu	Nominativ = Akkusativ · çoğu zaman yalnızca biçimsel özne: es gibt = var	's:x
+wir	p	biz	1. çoğul · Nominativ	
+uns	p	bizi; bize	wir → Akkusativ / Dativ	
+ihr	p	siz (çoğul); ona (dişil)	özne: siz · Dativ: ona (sie → ihr)	
+ihr	t	onun (dişil); onların	iyelik, sie için	@ihr
+Ihr	p	sizin (resmî)	resmî iyelik	@Ihr
+euch	p	sizi; size	ihr → Akkusativ / Dativ	
+ihnen	p	onlara	sie (çoğul) → Dativ	
+Ihnen	p	size (resmî)	Sie → Dativ, büyük harf	
+sich	p	kendini; kendine; birbirini	dönüşlü zamir, 3. kişi ve Sie	
+einander	p	birbirini; birbirine		
+man	p	insan (genel özne); -ilir	genel özne: man sagt = denir	
+wer	p	kim	Nominativ	
+wen	p	kimi	wer → Akkusativ	
+wem	p	kime	wer → Dativ	
+wessen	p	kimin	wer → Genitiv	
+was	p	ne; -en şey	alles, was … = … -en her şey	
+jemand	p	biri; birisi		jemanden:ac jemandem:da jemandes:ge
+niemand	p	hiç kimse		niemanden:ac niemandem:da niemandes:ge
+etwas	p	bir şey; biraz	kısaltması: was	
+nichts	p	hiçbir şey		
+alles	p	her şey		
+alle	p	hepsi; herkes; bütün		allen:da aller:ge allem:da
+selbst	p	kendisi; bizzat; hatta	isimden önce: hatta · isimden sonra: kendisi	
+selber	p	kendisi	selbst'in konuşma dili	
+der	t	belirli tanımlık (eril); o, ki o	eril Nominativ · dişil Dativ/Genitiv · çoğul Genitiv · ilgi zamiri: “-en, ki o”	
+die	t	belirli tanımlık (dişil/çoğul); o, ki o	dişil ve çoğul · Nominativ = Akkusativ · ilgi zamiri: “-en, ki o”	
+das	t	belirli tanımlık (nötr); bu, o	nötr · Nominativ = Akkusativ · tek başına: “bu, o” · ilgi zamiri: “-en, ki o”	
+den	t	belirli tanımlık (Akkusativ); onu, ki onu	der → Akkusativ · çoğul Dativ	
+dem	t	belirli tanımlık (Dativ); ona, ki ona	der / das → Dativ	
+des	t	belirli tanımlık (Genitiv); -in	der / das → Genitiv	
+denen	p	onlara; ki onlara	die (çoğul) → Dativ, zamir	
+dessen	p	onun; ki onun	der / das → Genitiv, zamir	
+deren	p	onun; onların; ki onun	die → Genitiv, zamir	
+ein	t	bir	eril ve nötr Nominativ, nötr Akkusativ	
+eine	t	bir	dişil · Nominativ = Akkusativ	
+einen	t	bir	ein → eril Akkusativ	
+einem	t	bir; birine	ein → eril / nötr Dativ	
+einer	t	bir; biri	eine → Dativ / Genitiv · tek başına: “biri”	
+eines	t	bir; biri	ein → Genitiv · tek başına: “biri” (nötr)	eins:x
+kein	t	hiç; hiçbir; değil	ismi olumsuz yapar: kein Geld = para yok	@kein
+mein	p	benim	iyelik	@mein
+dein	p	senin	iyelik	@dein
+sein	p	onun (eril/nötr)	iyelik, er / es için	@sein
+unser	p	bizim	iyelik	@unser
+euer	p	sizin (çoğul)	iyelik, ihr için	eure:De euren:Den eurem:Dem eurer:Der eures:Des
+dieser	p	bu		diese:De dieses:Ds diesen:Den diesem:Dem dies:x
+jener	p	şu; o	yazı dilinde	jene:De jenes:Ds jenen:Den jenem:Dem
+jeder	p	her; her biri		jede:De jedes:Ds jeden:Den jedem:Dem
+mancher	p	bazı; kimi		manche:De manches:Ds manchen:Den manchem:Dem
+welcher	p	hangi	ilgi zamiri olarak: “ki o”	welche:De welches:Ds welchen:Den welchem:Dem
+solcher	p	böyle; öyle; bu tür		solche:De solches:Ds solchen:Den solchem:Dem solch:x
+beide	p	ikisi; her ikisi		beiden:Den beider:Der beides:x
+einige	p	birkaç; bazı		einigen:Den einiger:Der einiges:Ds
+mehrere	p	birkaç; birden fazla		mehreren:Den mehrerer:Der
+andere	p	başka; diğer; öteki		anderer:Der anderes:Ds anderen:Den anderem:Dem andern:Den ander:x
+derselbe	p	aynı		dieselbe:De dasselbe:Ds denselben:Den demselben:Dem dieselben:De derselben:Der
+derjenige	p	o (… olan)		diejenige:De dasjenige:Ds denjenigen:Den demjenigen:Dem diejenigen:De
+im	k	-de; içinde	in + dem (Dativ)	
+ins	k	-e; içine	in + das (Akkusativ)	
+am	k	-de; kenarında; -in günü	an + dem (Dativ) · am Montag = pazartesi günü · am besten = en iyisi	
+ans	k	-e; kenarına	an + das (Akkusativ)	
+zum	k	-e; için	zu + dem (Dativ)	
+zur	k	-e; için	zu + der (Dativ)	
+vom	k	-den; -in	von + dem (Dativ)	
+beim	k	-in yanında; -irken	bei + dem (Dativ) · beim Essen = yemek yerken	
+aufs	k	üstüne; -e	auf + das (Akkusativ)	
+fürs	k	için	für + das (Akkusativ)	
+durchs	k	içinden; aracılığıyla	durch + das (Akkusativ)	
+ums	k	etrafında	um + das (Akkusativ)	
+übers	k	üzerinden; hakkında	über + das (Akkusativ)	
+an	r	-de; -e; yanında; kenarında	nerede: Dativ · nereye: Akkusativ	
+auf	r	üstünde; üstüne; -de	nerede: Dativ · nereye: Akkusativ	
+in	r	içinde; içine; -de	nerede: Dativ · nereye: Akkusativ	
+über	r	üzerinde; üzerinden; hakkında; -den fazla	nerede: Dativ · nereye / hakkında: Akkusativ	
+unter	r	altında; altına; arasında	nerede: Dativ · nereye: Akkusativ	
+vor	r	önünde; önüne; -den önce	nerede / zaman: Dativ · nereye: Akkusativ · vor zwei Jahren = iki yıl önce	
+hinter	r	arkasında; arkasına	nerede: Dativ · nereye: Akkusativ	
+neben	r	yanında; yanına; yanı sıra	nerede: Dativ · nereye: Akkusativ	
+zwischen	r	arasında; arasına	nerede: Dativ · nereye: Akkusativ	
+mit	r	ile; birlikte	+ Dativ	
+nach	r	-den sonra; -e doğru; -e göre	+ Dativ · nach Hause = eve · nach Berlin = Berlin'e	
+von	r	-den; -in; tarafından	+ Dativ	
+zu	r	-e; için; fazla	+ Dativ · sıfattan önce “fazla, aşırı” · fiilden önce “-mek/-mak”	
+bei	r	-in yanında; -de; sırasında	+ Dativ	
+aus	r	-den; içinden; -den yapılmış	+ Dativ	
+seit	r	-den beri; -dir	+ Dativ · bağlaç olarak “-eli beri”	
+außer	r	dışında; hariç	+ Dativ	
+ab	r	-den itibaren; -den başlayarak	+ Dativ	
+gegenüber	r	karşısında; -e karşı	+ Dativ	
+für	r	için; lehine	+ Akkusativ	
+ohne	r	-siz; olmadan	+ Akkusativ · ohne zu = -meden	
+gegen	r	karşı; aleyhine; -e doğru	+ Akkusativ · gegen 8 Uhr = saat 8'e doğru	
+durch	r	içinden; aracılığıyla; yüzünden	+ Akkusativ	
+um	r	etrafında; saat …-de; -mek için	+ Akkusativ · um 8 Uhr = saat 8'de · um … zu = -mek için	
+bis	r	-e kadar	+ Akkusativ · bağlaç olarak “-ene kadar”	
+während	r	sırasında; -irken	+ Genitiv · bağlaç olarak “-irken, oysa”, fiil sonda	
+wegen	r	yüzünden; nedeniyle	+ Genitiv (konuşmada Dativ)	
+trotz	r	-e rağmen	+ Genitiv (konuşmada Dativ)	
+statt	r	yerine	+ Genitiv · statt zu = -mek yerine	
+und	c	ve		
+aber	c	ama; fakat		
+oder	c	veya; ya da; değil mi?	cümle sonunda “oder?” = değil mi?	
+sondern	c	aksine; tam tersine	nicht A, sondern B = A değil, B	
+denn	c	çünkü; acaba; ki	bağlaç: çünkü (fiil 2. sırada) · soruda: merak vurgusu	
+weil	c	çünkü; -dığı için	fiil sonda	
+dass	c	ki; -dığını; -mesi	fiil sonda	daß:x
+ob	c	-ip -mediğini; mı	dolaylı soru, fiil sonda	
+wenn	c	-ınca; -dığında; eğer	fiil sonda	
+als	c	-dığında; -den daha; olarak	geçmişte tek olay: -dığında · karşılaştırma: größer als = -den büyük · meslek/rol: olarak	
+wie	c	nasıl; gibi; kadar	so … wie = … kadar	
+obwohl	c	-e rağmen; -dığı halde	fiil sonda	
+damit	c	-sin diye; onunla	bağlaç: amaç, fiil sonda · zamir zarfı: onunla	
+bevor	c	-meden önce	fiil sonda	
+nachdem	c	-dikten sonra	fiil sonda	
+sobald	c	-er -mez	fiil sonda	
+solange	c	-dığı sürece	fiil sonda	
+falls	c	eğer; -mesi durumunda	fiil sonda	
+indem	c	-erek; -mek suretiyle	fiil sonda	
+sodass	c	öyle ki; bu yüzden	fiil sonda	
+nicht	q	değil; -me/-ma	olumsuzluk	
+nein	q	hayır		
+ja	q	evet; işte; ya	cümle ortasında: bilinen bir şeyi vurgular	
+doch	q	ama; aksine evet; hadi	olumsuz soruya “evet” · cümle ortasında itiraz ya da rica vurgusu	
+nur	q	sadece; yalnızca		
+auch	q	de/da; ayrıca		
+noch	q	daha; hâlâ; henüz	noch nicht = henüz değil · noch ein = bir tane daha	
+schon	q	çoktan; zaten; bile		
+mal	q	bir; hele; kez	ricayı yumuşatır: komm mal = bir gelsene	
+eben	q	az önce; işte; aynen		
+halt	q	işte; ne yaparsın	konuşma dili: “böyle işte” · fiil olarak: halten	
+wohl	q	galiba; herhalde; iyi		
+so	q	böyle; öyle; bu kadar		
+gar	q	hiç	gar nicht = hiç değil · gar kein = hiç	
+bloß	q	sadece; sakın; acaba		
+da	d	orada; burada; çünkü	bağlaç olarak “çünkü, -dığı için”, fiil sonda	
+daran	d	ona; onda; bundan	da + an · daran denken = onu düşünmek	
+darauf	d	ona; onun üstünde; bunun üzerine	da + auf · darauf warten = onu beklemek	
+daraus	d	ondan; bundan	da + aus	
+dabei	d	bu sırada; yanında; oysa	da + bei · dabei sein = orada olmak, katılmak	
+dadurch	d	bu sayede; bu yüzden	da + durch	
+dafür	d	bunun için; buna karşılık	da + für · dafür sein = lehte olmak	
+dagegen	d	buna karşı; oysa	da + gegen · dagegen sein = karşı olmak	
+dahinter	d	arkasında; bunun arkasında	da + hinter	
+danach	d	ondan sonra; buna göre	da + nach	
+daneben	d	yanında; bunun yanı sıra	da + neben	
+darin	d	içinde; bunda	da + in	
+darüber	d	bu konuda; onun üstünde	da + über · darüber sprechen = bunun hakkında konuşmak	
+darum	d	bu yüzden; bunun etrafında	da + um · es geht darum = mesele şu	
+darunter	d	altında; aralarında; bundan	da + unter	
+davon	d	bundan; ondan	da + von · davon erzählen = bundan bahsetmek	
+davor	d	önünde; ondan önce; bundan	da + vor · Angst davor = bundan korku	
+dazu	d	buna; bunun için; ayrıca	da + zu	
+dazwischen	d	arada; arasında	da + zwischen	
+woran	d	neye; neyi; neyden	wo + an · woran denkst du? = ne düşünüyorsun?	
+worauf	d	neye; neyi; neyin üstünde	wo + auf · worauf wartest du? = neyi bekliyorsun?	
+woraus	d	neyden	wo + aus	
+wobei	d	ne sırasında; ki bu sırada; gerçi	wo + bei	
+wodurch	d	neyle; ne sayesinde	wo + durch	
+wofür	d	ne için; neye	wo + für	
+wogegen	d	neye karşı	wo + gegen	
+womit	d	neyle	wo + mit	
+wonach	d	neyi; neye göre	wo + nach · wonach suchst du? = neyi arıyorsun?	
+worin	d	neyde; neyin içinde	wo + in	
+worüber	d	ne hakkında; neyin üstünde	wo + über	
+worum	d	ne hakkında; neyin etrafında	wo + um · worum geht es? = konu ne?	
+wovon	d	neyden; ne hakkında	wo + von · wovon redest du? = neyden bahsediyorsun?	
+wovor	d	neyden; neyin önünde	wo + vor · wovor hast du Angst? = neyden korkuyorsun?	
+wozu	d	ne için; neye	wo + zu	
+her	d	buraya; … önce	konuşana doğru · lange her = uzun zaman önce	
+hin	d	oraya; -e doğru	konuşandan uzağa · hin und zurück = gidiş dönüş	
+heraus	d	dışarı (buraya)	konuşana doğru · kısası: raus	
+raus	d	dışarı	heraus / hinaus'un kısası	
+hinaus	d	dışarı (oraya)	konuşandan uzağa	
+herein	d	içeri (buraya)	konuşana doğru · kısası: rein	
+rein	d	içeri	herein / hinein'ın kısası	
+hinein	d	içeri (oraya)	konuşandan uzağa	
+herum	d	etrafta; etrafında	kısası: rum	
+rum	d	etrafta; etrafında	herum'un kısası	
+herunter	d	aşağı (buraya)	konuşana doğru · kısası: runter	
+runter	d	aşağı	herunter / hinunter'in kısası	
+hinunter	d	aşağı (oraya)	konuşandan uzağa	
+herauf	d	yukarı (buraya)	konuşana doğru	
+hinauf	d	yukarı (oraya)	konuşandan uzağa	
+rauf	d	yukarı	herauf / hinauf'un kısası	
+herüber	d	bu tarafa	konuşana doğru	
+hinüber	d	karşı tarafa	konuşandan uzağa	
+rüber	d	karşı tarafa; bu tarafa	herüber / hinüber'in kısası	
+heran	d	yanına; yaklaşarak	kısası: ran	
+ran	d	yanına; hadi	heran'ın kısası	
+dran	d	sırası gelmiş; ona; onda	daran'ın kısası · ich bin dran = sıra bende	
+drauf	d	üstünde; üstüne	darauf'un kısası	
+drin	d	içinde; içeride	darin'in kısası	
+drum	d	bu yüzden; etrafında	darum'un kısası	
+drüber	d	üstünde; üstünden	darüber'in kısası	
+draußen	d	dışarıda		
+drinnen	d	içeride		
+hierher	d	buraya		
+dorthin	d	oraya		
+dahin	d	oraya; o zamana kadar	bis dahin = o zamana kadar	
+daher	d	bu yüzden; oradan		
+hierhin	d	buraya		
+weg	d	gitmiş; uzakta; yok	ayrılabilen fiil eki: weggehen = çekip gitmek	
+los	d	hadi; başla	was ist los? = ne oldu?	
+vorbei	d	bitmiş; yanından	vorbei sein = bitmiş olmak · an etwas vorbei = bir şeyin yanından	
+unterwegs	d	yolda		
+miteinander	d	birbiriyle; birlikte		
+zueinander	d	birbirine		
+voneinander	d	birbirinden		
+irgendwann	d	bir ara; herhangi bir zamanda		
+irgendwo	d	bir yerde; herhangi bir yerde		
+irgendwohin	d	bir yere		
+irgendwie	d	bir şekilde; nasılsa		
+irgendwas	p	bir şey; herhangi bir şey	= irgendetwas	
+irgendetwas	p	bir şey; herhangi bir şey		
+irgendwer	p	biri; herhangi biri		
+irgendjemand	p	biri; herhangi biri		irgendjemanden:ac irgendjemandem:da
+irgendein	p	herhangi bir		@irgendein
+irgendwelche	p	herhangi; birtakım		irgendwelcher:Der irgendwelches:Ds irgendwelchen:Den irgendwelchem:Dem
+wenigstens	d	en azından; hiç olmazsa		
+ziemlich	d	oldukça; epey		
+genauso	d	aynı şekilde; tıpkı öyle	genauso … wie = … kadar	
+nochmal	d	bir daha; tekrar	= noch einmal	
+diesmal	d	bu sefer; bu kez		
+vorhin	d	az önce; demin		
+zwar	d	gerçi	zwar …, aber … = gerçi … ama … · und zwar = şöyle ki, hem de	
+ehe	c	-meden önce	= bevor	
+sowas	p	böyle bir şey	= so etwas	
+einverstanden	a	tamam; hemfikir	einverstanden sein = kabul etmek	
+gerade	d	şu an; az önce; tam	sıfat olarak “düz”	
+warum	d	neden; niçin		
+wieso	d	neden; niye		
+weshalb	d	neden; bu yüzden de		
+weswegen	d	neden; bu yüzden de		
+deshalb	d	bu yüzden	sonraki fiil 2. sırada	
+deswegen	d	bu yüzden	sonraki fiil 2. sırada	
+trotzdem	d	yine de; buna rağmen	sonraki fiil 2. sırada	
+außerdem	d	ayrıca; üstelik		
+also	d	yani; o halde; şey	cümle başında düşünürken de kullanılır	
+genau	d	aynen; tam olarak	sıfat olarak “kesin, dakik”	
+eigentlich	d	aslında		
+überhaupt	d	hiç; aslında; zaten	überhaupt nicht = hiç mi hiç	
+na	q	e; hadi; ee	na ja = eh, neyse · na klar = tabii ki	
+tja	q	eh işte; ne yapalım		
+äh	q	ııı; şey	duraksama sesi	
+ähm	q	ııı; şey	duraksama sesi	
+hm	q	hım	duraksama sesi	
+ach	q	ah; ay	ach so = ha, anladım	
+hi	q	selam		
+hey	q	hey; selam		
+he	q	hey		
+oh	q	ah; aman		
+okay	q	tamam; peki		ok:x o.k.:x
+jawohl	q	evet efendim; baş üstüne		
+nee	q	yok; hayır	konuşma dili: nein	
+naja	q	eh; neyse	= na ja	
+aha	q	ha; öyle mi		
+ne	t	bir	konuşma dili: eine · cümle sonunda “…, ne?” = değil mi	'ne:x
+nen	t	bir	konuşma dili: einen	'nen:x
+nem	t	bir	konuşma dili: einem	'nem:x
+ner	t	bir	konuşma dili: einer	'ner:x
+'n	t	bir	konuşma dili: ein / einen	n:x
+hä	i	ha; ne	anlamadım, tekrar et	
+z. B.	b	örneğin	zum Beispiel	z.b.:x
+d. h.	b	yani	das heißt	d.h.:x
+usw.	b	ve benzeri; vesaire	und so weiter	usw:x usw.:x
+bzw.	b	ya da; daha doğrusu	beziehungsweise	bzw:x bzw.:x
+ca.	b	yaklaşık	circa	ca:x ca.:x
+evtl.	b	belki; duruma göre	eventuell	evtl:x evtl.:x
+ggf.	b	gerekirse	gegebenenfalls	ggf:x ggf.:x
+u. a.	b	bunların yanında; ve diğerleri	unter anderem / und andere	u.a.:x
+Dr.	b	doktor	Doktor (unvan)	dr:x dr.:x
+Nr.	b	numara	Nummer	nr:x nr.:x
+inkl.	b	dahil	inklusive	inkl:x inkl.:x
+zzgl.	b	artı; hariç	zuzüglich	zzgl:x zzgl.:x
+vgl.	b	karşılaştırınız	vergleiche	vgl:x vgl.:x
+bspw.	b	örneğin	beispielsweise	bspw:x bspw.:x
+etc.	b	vesaire	et cetera	etc:x etc.:x
+Mio.	b	milyon	Million(en)	mio:x mio.:x
+Mrd.	b	milyar	Milliarde(n)	mrd:x mrd.:x
+Std.	b	saat	Stunde(n)	std:x std.:x
+Min.	b	dakika	Minute(n)	min:x min.:x
+Str.	b	cadde; sokak	Straße	str:x str.:x
+Tel.	b	telefon	Telefon	tel:x tel.:x
+geb.	b	doğumlu; kızlık soyadı	geboren(e)	geb:x geb.:x
+v. a.	b	özellikle	vor allem	v.a.:x
+s. o.	b	yukarıya bakınız	siehe oben	s.o.:x
+o. ä.	b	ya da benzeri	oder ähnlich	o.ä.:x
+i. d. R.	b	genellikle	in der Regel	i.d.r.:x
+z. T.	b	kısmen	zum Teil	z.t.:x

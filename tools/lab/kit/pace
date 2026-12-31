@@ -1,0 +1,30 @@
+#!/bin/zsh
+# pace <name>   times a seeded, running lab: each dashboard view cold and after a switch, typing in the three searches, scrolling the word list. Seed first (seed-big.js).
+KIT=${0:A:h}; RUN=${REPLIK_RUN:-/tmp/replik-lab}; N=$1; k() { $KIT/k $N "$@"; }
+ext=$RUN/$N/ext; cp $KIT/pace.js $ext/pace.js
+for f in $ext/pages/*.html; do grep -q pace.js $f || perl -0pi -e 's#(<script src="../lib/core.js")#<script src="../pace.js"></script>\n$1#' $f; done
+QUIET='const P=window.__pace; for(;;){ await new Promise(r=>setTimeout(r,50)); if(performance.now()-P.last>300 && !document.querySelector("main[aria-busy]")) break; if(performance.now()>9000) break; }'
+echo "cold (ms from navigation): first contentful paint · main first filled · last change"
+for v in bugun sahneler kelimeler kitaplik kesfet ayarlar; do t=$(k open "pages/home.html#$v"); sleep .1
+  r=$(k eval "$QUIET const f=performance.getEntriesByType('paint').find(e=>e.name==='first-contentful-paint'); return [f?Math.round(f.startTime):-1, Math.round(P.first), Math.round(P.last), document.querySelector('main').querySelectorAll('*').length]" $t | tr -d '\n '); echo "  $v $r"; k raw "close?t=$t" >/dev/null; done
+echo "switch inside one page: main replaced · painted after it · last change · elements"
+t=$(k open "pages/home.html#ayarlar"); sleep 1
+for v in bugun sahneler kelimeler kitaplik kesfet ayarlar; do
+  r=$(k eval "const main=document.getElementById('main'); let first=0, painted=0; const t0=performance.now(); const o=new MutationObserver(m=>{ if(!first && m.some(x=>x.target===main && [...x.addedNodes].some(n=>!n.matches?.('.r-wait')))) { first=performance.now(); requestAnimationFrame(()=>setTimeout(()=>painted=performance.now(),0)); } }); o.observe(main,{childList:true}); location.hash='#$v'; for(;;){ await new Promise(r=>setTimeout(r,50)); if(first && painted && performance.now()-window.__pace.last>300) break; if(performance.now()-t0>9000) break; } o.disconnect(); return [Math.round(first-t0), Math.round(painted-t0), Math.round(window.__pace.last-t0), main.querySelectorAll('*').length]" $t | tr -d '\n '); echo "  $v $r"; done
+echo "typing (ms per key: worst sync work with layout · worst until the page is quiet again, minus the 300 ms wait)"
+TYPE='const main=document.getElementById("main"); let sync=0, till=0; for(let i=1;i<=WORD.length;i++){ const t0=performance.now(); box.value=WORD.slice(0,i); box.dispatchEvent(new Event("input",{bubbles:true})); if(ENTER) box.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); document.body.offsetHeight; sync=Math.max(sync,performance.now()-t0); await new Promise(r=>requestAnimationFrame(r)); for(;;){ await new Promise(r=>setTimeout(r,50)); if(performance.now()-window.__pace.last>300) break; } till=Math.max(till,window.__pace.last-t0); } return [Math.round(sync), Math.round(till)]'
+k go '#kelimeler' $t >/dev/null; sleep .5
+echo "  kelimeler $(k eval "const box=document.querySelector('main input[type=search]'), WORD='verstehen', ENTER=true; $TYPE" $t | tr -d '\n ')"
+echo "  kelimeler (one letter at a time, a) $(k eval "const box=document.querySelector('main input[type=search]'), WORD='a', ENTER=true; box.value=''; box.dispatchEvent(new Event('input')); $TYPE" $t | tr -d '\n ')"
+k go '#sahneler' $t >/dev/null; sleep .6
+echo "  sahneler $(k eval "const box=document.querySelector('main input[type=search]'), WORD='konzentrieren 1', ENTER=true; $TYPE" $t | tr -d '\n ')"
+k go '#bugun' $t >/dev/null; sleep .5
+echo "  quick search $(k eval "window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',metaKey:true,bubbles:true})); await new Promise(r=>setTimeout(r,500)); const box=document.querySelector('.cmdk-in'), WORD='verstehen', ENTER=false; $TYPE" $t | tr -d '\n ')"
+echo "scrolling to the end (frames · over 20 ms · over 34 ms · worst ms · jumps: an element in view moving other than by the scroll)"
+SCROLL='let frames=0, over=0, much=0, worst=0, jumps=0, last=performance.now(), mark=null, top=0, y=0, stuck=0; const main=document.querySelector("main"); for(;;){ await new Promise(r=>requestAnimationFrame(r)); const now=performance.now(), d=now-last; last=now; if(frames){ if(d>20) over++; if(d>34) much++; worst=Math.max(worst,d); } frames++; if(mark&&mark.isConnected){ const moved=mark.getBoundingClientRect().top-top, want=y-scrollY; if(Math.abs(moved-want)>3) jumps++; } const before=scrollY, h=document.documentElement.scrollHeight; if(before+innerHeight>=h-2){ if(++stuck>20) break; } else stuck=0; scrollBy(0,STEP); const e=document.elementFromPoint(innerWidth/2,innerHeight*.6); mark=e&&main.contains(e)?e:null; if(mark){ top=mark.getBoundingClientRect().top; y=scrollY; } if(frames>4000) break; } return [frames, over, much, Math.round(worst), jumps, document.documentElement.scrollHeight, main.querySelectorAll("*").length]'
+for v in kelimeler sahneler kitaplik; do k go '#bugun' $t >/dev/null; k go "#$v" $t >/dev/null; sleep .8; echo "  $v $(k eval "const STEP=90; scrollTo(0,0); await new Promise(r=>setTimeout(r,200)); $SCROLL" $t | tr -d '\n ')"; done
+echo "reading page and popup (cold: first contentful paint · main first filled · last change · elements)"
+for p in "pages/oku.html?id=film%3Alang" "pages/oku.html?id=metin%3Alang" "pages/popup.html"; do t2=$(k open "$p"); sleep .1
+  r=$(k eval "$QUIET const f=performance.getEntriesByType('paint').find(e=>e.name==='first-contentful-paint'); return [f?Math.round(f.startTime):-1, Math.round(P.first), Math.round(P.last), document.querySelectorAll('body *').length]" $t2 | tr -d '\n '); echo "  $p $r"
+  [[ $p == *oku* ]] && echo "    scroll $(k eval "const STEP=120; $SCROLL" $t2 | tr -d '\n ')"
+  k raw "close?t=$t2" >/dev/null; done

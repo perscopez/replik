@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+'use strict';
+/* sites <name> [light|dark] [WxH] [case…]   every stand-in site (sites-pages/) in one silent lab: ok or BAD with reasons, pictures in $REPLIK_RUN/<name>/shots.
+   A few cases at a time keeps a run under a minute. SITES_PORT moves the four local ports when two labs run at once. */
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
+const server = require('./sites-pages/server.cjs'), PAGES = require('./sites-pages/cases.cjs');
+
+const [name, ...rest] = process.argv.slice(2);
+if (!name) { console.log('sites <name> [light|dark] [WxH] [case…]'); process.exit(1); }
+const mode = /^(light|dark)$/.test(rest[0]) ? rest.shift() : 'light';
+const size = /^\d+x\d+$/.test(rest[0]) ? rest.shift() : '1280x860';
+const wanted = rest.length ? rest : Object.keys(PAGES).filter(k => PAGES[k].want);
+const KIT = __dirname, TOP = path.resolve(KIT, '../../..'), RUN = process.env.REPLIK_RUN || '/tmp/replik-lab';
+const OUT = path.join(RUN, name), SHOTS = path.join(OUT, 'shots'), SOCK = `/tmp/rk-${name}.sock`, MEDIA = path.join(RUN, 'media/sites');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function media() {
+  fs.mkdirSync(MEDIA, { recursive: true });
+  const make = (file, seconds, picture) => {
+    if (fs.existsSync(path.join(MEDIA, file))) return;
+    const to = path.join(MEDIA, 'part-' + file);
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', picture, '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono', '-t', String(seconds),
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '16k', '-movflags', '+faststart', to]);
+    fs.renameSync(to, path.join(MEDIA, file));
+  };
+  make('film.mp4', 700, 'testsrc2=size=640x360:rate=8,eq=brightness=-0.18:saturation=0.45');
+  make('trailer.mp4', 20, 'smptebars=size=640x360:rate=8');
+}
+
+/* a copy of the extension in which "fullscreen" is the stand-in's attribute, so that no window ever goes fullscreen */
+function copy() {
+  const repo = path.join(OUT, 'repo'), app = path.join(repo, 'extension/youtube/app.js'), line = 'const fsEl = () => doc.fullscreenElement';
+  fs.rmSync(repo, { recursive: true, force: true }); fs.mkdirSync(repo, { recursive: true });
+  execFileSync('cp', ['-Rc', path.join(TOP, 'extension'), path.join(repo, 'extension')]);
+  const code = fs.readFileSync(app, 'utf8');
+  if (!code.includes(line)) throw new Error('app.js changed: fix the fullscreen stand-in in kit/sites');
+  fs.writeFileSync(app, code.replace(line, "const fsEl = () => doc.querySelector('[data-lab-fs]') || doc.fullscreenElement"));
+  return repo;
+}
+
+const lab = (cmd, body = '', q = {}) => new Promise((ok, no) => {
+  const req = http.request({ socketPath: SOCK, method: 'POST', path: `/${cmd}?${new URLSearchParams(q)}`, headers: { 'Content-Length': Buffer.byteLength(body) }, timeout: 30000 }, res => {
+    let out = ''; res.setEncoding('utf8');
+    res.on('data', d => out += d); res.on('end', () => res.statusCode === 200 ? ok(out) : no(new Error(`${cmd}: ${out}`)));
+  });
+  req.on('error', no); req.on('timeout', () => req.destroy(new Error(cmd + ': no answer'))); req.end(body);
+});
+
+const moved = (r, at) => r && { x: r.x + at.x, y: r.y + at.y, w: r.w, h: r.h };
+const cross = (a, b) => a && b && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 2 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 2;
+const inside = (a, b, slack = 2) => a.x >= b.x - slack && a.y >= b.y - slack && a.x + a.w <= b.x + b.w + slack && a.y + a.h <= b.y + b.h + slack;
+const R = r => r ? `${r.w}x${r.h}@${r.x},${r.y}` : '-';
+
+async function run(key, origins) {
+  const c = PAGES[key], bad = [], note = [];
+  const t = +(await lab('open', `${origins[0]}/p/${key}`)).split(' ')[1];
+  const q = { t };
+  if (c.size || size !== '1280x860') await lab('size', c.size || size, q);
+  const js = async code => JSON.parse(await lab('eval', code, q));
+  const state = async () => (await js("return await window.sites?.('state') || []")) || [];
+  const shot = tag => lab('shot', path.join(SHOTS, `${key}${tag ? '-' + tag : ''}.png`), q);
+  const until = async (fn, ms) => { const end = Date.now() + ms; let s; for (;;) { try { s = await state(); if (fn(s)) return [s, true]; } catch {} if (Date.now() > end) return [s || [], false]; await sleep(250); } };
+  const click = (x, y, more) => lab('mouse', '', { ...q, x: Math.round(x), y: Math.round(y), ...more });
+  const press = (code, chars) => lab('key', '', { ...q, code, chars });
+  const videoFrame = s => s.find(f => f.stage?.text) || s.find(f => f.videos.length && (f.bars.length || f.stage)) || s.find(f => f.videos.length);
+  const line = s => s.find(f => f.stage?.text);
+  const nothing = s => s.every(f => !f.stage?.text && !f.stage?.ask && !f.stage?.card && !f.meter && !f.panel);
+  const offer = s => s.some(f => f.meter || f.panel);
+  const tiny = s => s.some(f => f.stage && f.stage.host.w < 200);      // the video Replik follows is too small for a line: the panel keeps the text
+  const barButton = async (i, side) => {
+    const f = videoFrame(await state()), b = f && moved(f.bars.at(i), f.at);
+    if (!b) return false;
+    await click(side === 'right' ? b.x + b.w - 20 : b.x + 20, b.y + b.h / 2); return true;
+  };
+
+  async function plate(s, tag, sentences) {
+    const f = line(s);
+    if (!f) { bad.push(tag + 'no line'); return; }
+    const st = f.stage, v = f.videos.find(v => st.box && cross(v.r, st.box)) || f.videos[0];
+    note.push(`${tag}plate ${R(st.box)} on ${R(v.r)} "${st.text.slice(0, 48)}"`);
+    if (!st.box) bad.push(tag + 'no plate');
+    else {
+      if (f.bars.some(b => cross(st.box, b))) bad.push(tag + 'plate covers the controls');
+      if (!inside(st.box, v.r)) bad.push(tag + 'plate outside the video');
+    }
+    if (sentences) {
+      const [now] = await until(x => line(x), 2000), g = line(now) || f;
+      const at = g.videos.find(x => x.r.x === v.r.x && x.r.y === v.r.y) || g.videos.find(x => x.r.w === v.r.w) || g.videos[0], i = Math.floor((at.t - 0.5) / 4);
+      const near = [-1, 0, 1].map(d => server.DE[(i + d + sentences.shift + server.DE.length * 4) % server.DE.length]);
+      if (!near.includes(g.stage.text)) bad.push(`${tag}wrong line at ${at.t.toFixed(1)}s: "${g.stage.text.slice(0, 40)}"`);
+    }
+  }
+
+  async function card(tag) {
+    const [s] = await until(x => line(x)?.stage.words.length, 5000), f = line(s);
+    if (!f || !f.stage.words.length) { bad.push(tag + 'no words to tap'); return; }
+    const word = f.stage.words.slice().sort((a, b) => b.t.length - a.t.length)[0], r = moved(word.r, f.at);
+    const under = y => y.stage.box && y.videos.find(v => cross(v.r, y.stage.box))?.r, was = under(f);
+    await click(r.x + r.w / 2, r.y + r.h / 2);
+    const [, open] = await until(x => x.some(y => y.stage?.card), 2500);
+    if (!open) { bad.push(tag + 'no word card'); return; }
+    await sleep(2000);      // the film is paused now and Replik looks again which video to follow
+    const g = (await state()).find(y => y.stage?.card);
+    if (!g) { bad.push(tag + 'the card closes by itself'); return; }
+    const k = g.stage.card;
+    if (was && under(g) && !cross(was, under(g))) bad.push(tag + 'the line jumps to another video');
+    note.push(`${tag}card ${R(k.r)} in ${g.inner.w}x${g.inner.h}${k.more > 4 ? ' scrolls ' + k.more : ''}`);
+    if (!inside(k.r, { x: 0, y: 0, w: g.inner.w, h: g.inner.h }, 1)) bad.push(tag + 'card sticks out of the view');
+    if (k.r.w < 230 || k.r.h < 150) bad.push(tag + 'card too small to use');
+    await shot(tag ? tag.trim().replace(':', '') + '-card' : 'card');
+    await press(53, '\u001b');
+    const [, gone] = await until(x => x.every(y => !y.stage?.card), 1500);
+    if (!gone) bad.push(tag + 'Escape leaves the card open');
+  }
+
+  /** the stage takes a moment to get its size */
+  const settled = async () => { await until(s => s.some(f => f.stage), 8000); await sleep(1200); return state(); };
+
+  async function works() {
+    await press(40, 'k'); await sleep(200);
+    const s = await state();
+    if (!s.some(f => f.keys.includes('k'))) bad.push('the page no longer gets its keys');
+    const before = videoFrame(s)?.clicks.play;
+    if (await barButton(-1, 'left')) { await sleep(250); if (videoFrame(await state())?.clicks.play === before) bad.push('the play button does not get the click'); }
+    const more = await js("const b = document.getElementById('more'); if (!b) return null; b.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200)); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]");
+    if (more) { await click(...more); await sleep(200); if ((await state())[0].clicks.more !== 1) bad.push('the page button does not get the click'); await js('scrollTo(0, 0)'); }
+  }
+
+  function layout(s) {
+    for (const f of s) {
+      const where = f.url.replace('/p/', '');
+      if (f.overflow > 0) bad.push(`${where} scrolls sideways by ${f.overflow}`);
+      if (f.errors.length) bad.push(`${where} errors: ${f.errors.join(' / ')}`);
+      for (const box of [f.panel, f.meter]) if (box && [...f.videos.map(v => v.r), ...f.still].some(v => cross(box, v))) bad.push('panel or meter covers the video');
+    }
+  }
+
+  try {
+    await sleep(1200);
+    if (c.press) { await barButton(c.press === 1 ? 1 : 0, 'left'); }
+    if (c.act === 'film') { await sleep(3000); const s = await state(); note.push(`during trailer: ${line(s) ? 'line' : offer(s) ? 'offer' : 'nothing'}`); await lab('eval', "await window.sites('act', 'film')", q); }
+    if (c.want === 'quiet') {
+      await sleep(4500);
+      const s = await state(); await shot();
+      if (!nothing(s)) bad.push('Replik shows itself: ' + s.map(f => [f.stage?.ask && 'question', f.stage?.text && 'line', f.meter && 'meter', f.panel && 'panel'].filter(Boolean).join('+')).filter(Boolean).join(', '));
+      if (s.some(f => f.styled.length)) bad.push('page styles changed: ' + s.flatMap(f => f.styled).join(' '));
+      layout(s);
+    } else if (c.want === 'offer') {
+      const [, ok] = await until(offer, 9000);
+      await sleep(1500);
+      const s = await state(); await shot();
+      if (!ok) bad.push('neither meter nor panel');
+      if (line(s)) bad.push('shows a line: "' + line(s).stage.text.slice(0, 40) + '"');
+      note.push(`meter ${R(s[0]?.meter)} panel ${R(s[0]?.panel)}`);
+      layout(s); await works();
+    } else if (tiny(await settled())) {
+      const [s, ok] = await until(offer, 9000);
+      await sleep(1500);
+      const now = await state(); await shot();
+      if (!ok) bad.push('neither meter nor panel');
+      if (line(now)) bad.push('a plate on a video too small to hold it');
+      note.push(`videos ${now.flatMap(f => f.videos.map(v => R(v.r))).join(' ')} (no line on one this small) panel ${R(now[0]?.panel)}`);
+      layout(now); await works();
+    } else {
+      const [s, ok] = await until(x => line(x), 12000);
+      if (ok) await sleep(900);
+      const shown = ok ? await state() : s;
+      await shot();
+      const sentences = c.translated || c.says ? null : { shift: 0 };
+      await plate(shown, '', sentences);
+      note.push(`meter ${R(shown[0]?.meter)} panel ${R(shown[0]?.panel)}`);
+      layout(shown);
+      if (c.says) { const re = new RegExp(c.says); const [, said] = await until(x => re.test(line(x)?.stage.text || ''), 9000); if (!said) bad.push('umlauts of the Windows-1252 file never show: ' + (line(await state())?.stage.text || '')); }
+      if (line(shown)) await card('');
+      if (c.full) {
+        await barButton(-1, 'right'); await sleep(1200);
+        const f = await state(); await shot('full');
+        await plate(f, 'full: ', sentences);
+        const hit = line(f)?.stage.box;
+        if (hit && (await js(`return [document.elementFromPoint(${hit.x + hit.w / 2}, ${hit.y + hit.h / 2})?.id]`))[0] !== 'zeile-stage') bad.push('full: plate is not on top');
+        if (line(f)) await card('full: ');
+        await barButton(-1, 'right'); await sleep(1000);
+        await plate(await state(), 'back: ', sentences);
+      }
+      if (c.act && c.act !== 'film') {
+        await lab('eval', `await window.sites('act', '${c.act}')`, q);
+        await sleep(c.left ? 3000 : 1500);
+        if (c.left) {
+          const g = await state(); await shot('after');
+          if (!nothing(g)) bad.push('left behind: ' + g.map(f => [f.stage?.text && 'line', f.meter && 'meter', f.panel && 'panel'].filter(Boolean).join('+')).filter(Boolean).join(', '));
+          if (g.some(f => f.styled.length)) bad.push('page styles left changed: ' + g.flatMap(f => f.styled).join(' '));
+          if (g.some(f => f.stages)) note.push('an empty stage element stays');
+        } else {
+          const want = c.after === 'de2' ? { shift: 3 } : sentences;
+          const [g] = await until(x => { const f = line(x); if (!f) return false; const i = Math.floor((f.videos[0].t - 0.5) / 4); return server.DE[(i + (want?.shift || 0)) % 8] === f.stage.text; }, 9000);
+          await shot('after');
+          await plate(g, 'after: ', want);
+          if (g.some(f => f.stages > 1)) bad.push('after: two stages');
+          if (line(g)) await card('after: ');
+          layout(g);
+        }
+      }
+      if (!c.left) await works();
+    }
+  } catch (e) { bad.push('runner: ' + e.message); }
+  await lab('close', '', q);
+  return { key, bad: [...new Set(bad)], note };
+}
+
+(async () => {
+  media(); fs.mkdirSync(SHOTS, { recursive: true });
+  const repo = copy(), kit = path.join(KIT, 'k');
+  execFileSync(kit, [name, 'start', mode, size, repo], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const srv = server.start(MEDIA, +process.env.SITES_PORT || 8871), results = [];
+  try {
+    for (const key of wanted) {
+      if (!PAGES[key]?.want) { console.log('no such case: ' + key); continue; }
+      const r = await run(key, srv.origins);
+      results.push(r);
+      console.log(r.bad.length ? `BAD ${key}: ${r.bad.join('; ')}` : `ok  ${key}`);
+      for (const n of r.note) console.log('      ' + n);
+    }
+    const errors = JSON.parse(await lab('errors'));
+    if (errors.length) console.log('extension errors: ' + errors.join(' | '));
+    console.log(`${results.filter(r => !r.bad.length).length} ok, ${results.filter(r => r.bad.length).length} BAD · pictures in ${SHOTS}`);
+  } finally {
+    srv.close();
+    execFileSync(kit, [name, 'stop'], { stdio: 'ignore' });
+  }
+})().catch(e => { console.error(e.message); try { execFileSync(path.join(KIT, 'k'), [name, 'stop'], { stdio: 'ignore' }); } catch {} process.exit(1); });

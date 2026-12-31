@@ -1,0 +1,31 @@
+/* Stand-in pages: a plain film site. Replik's hosts must sit well in it without any help from the page. */
+:root { color-scheme: light dark; --bg: #fff; --ink: #1b1b1f; --line: #d9d9de; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141417; --ink: #ececf0; --line: #34343b; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Helvetica, Arial, sans-serif; }
+header, main { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+h1 { font-size: 24px; margin: 16px 0 12px; }
+.player, .video-js, .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.player video, .video-js video, .frame iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+body.bare, body.bare main { margin: 0; padding: 0; max-width: none; }
+body.bare .player, body.bare .frame { width: 100vw; height: 100vh; aspect-ratio: auto; }
+.controls, .vp-controls, .x-ui-bottom, .vjs-control-bar, .k9 { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: rgba(20, 40, 90, .85); color: #fff; }
+.controls, .vjs-control-bar { height: 48px; }
+.vp-controls.thin { height: 28px; }
+.x-ui-bottom.tall { height: 96px; }
+.k9 { flex-direction: column; align-items: stretch; gap: 0; height: 92px; }
+.k9 .seekline { height: 36px; display: flex; align-items: center; }
+.k9 .seekline input { width: 100%; }
+.k9b { height: 56px; display: flex; align-items: center; justify-content: space-between; }
+.seek { flex: 1; height: 4px; background: #fff6; }
+.controls button, .vp-controls button, .x-ui-bottom button, .vjs-control-bar button, .k9 button { min-width: 28px; height: 24px; }
+.rest { padding: 16px 0 40px; }
+.cols { display: flex; gap: 16px; align-items: flex-start; }
+.cols .player { flex: 1; min-width: 0; }
+.side { width: 260px; }
+.side video { width: 260px; height: 146px; background: #000; }
+.pair { display: flex; gap: 12px; }
+.pair .player { flex: 1; min-width: 0; }
+@media (max-width: 600px) { .pair { flex-direction: column; } .pair .player { width: 100%; } }      /* side by side they would be thumbnails, which Replik leaves alone */
+.player:fullscreen, .player:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; }
+.fs { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; margin: 0 !important; aspect-ratio: auto !important; z-index: 2147483647; background: #000; border-radius: 0 !important; }

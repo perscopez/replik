@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Replik</title>
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../icons/icon-48.png">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="today.css">
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="words.css">
+<link rel="stylesheet" href="places.css">
+<link rel="stylesheet" href="setup.css">
+<link rel="stylesheet" href="neu.css">
+<link rel="stylesheet" href="shelf.css">
+</head>
+<body>
+<header class="head" id="head">
+  <div class="in">
+    <a class="logo" id="brand" href="#bugun" aria-label="Replik"><span class="brand-name">Replik</span></a>
+    <span class="head-title" id="head-title" aria-hidden="true">Bugün</span>
+    <nav id="nav" aria-label="Sayfalar"><span class="nav-pill" id="nav-pill" aria-hidden="true"></span></nav>
+    <div class="hright">
+      <a class="daypill" id="daypill" href="#bugun" hidden></a>
+      <button class="act bare qsearch" id="qsearch" type="button" aria-label="Hızlı arama ve komutlar" title="Hızlı arama ve komutlar (⌘K)"><span>Ara</span><kbd id="qsearch-kbd">⌘K</kbd></button>
+      <button class="act bare icon theme-btn" id="themebtn" type="button" aria-label="Tema değiştir" title="Tema: Sistem"></button>
+    </div>
+  </div>
+  <p id="offline-note" class="offline-note" role="status" hidden>Çevrimdışı — kitaplığın ve filmlerin çalışır</p>
+</header>
+<div id="notice" class="notice-wrap" hidden></div>
+<main id="main" tabindex="-1"></main>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="../lib/core.js"></script>
+<script src="../lib/export.js"></script>
+<script src="../lib/captions.js"></script>
+<script src="../lib/regie.js"></script>
+<script src="../reader/text.js"></script>
+<script src="../ui/style.js"></script>
+<script src="../ui/parts.js"></script>
+<script src="../ui/card.js"></script>
+<script src="places.js"></script>
+<script src="garden.js"></script>
+<script src="shelf.js"></script>
+<script src="scenes.js"></script>
+<script src="today.js"></script>
+<script src="words.js"></script>
+<script src="setup.js"></script>
+<script src="neu.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

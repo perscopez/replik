@@ -1,0 +1,14 @@
+.DS_Store
+DEVIR.md
+aiprep-cikti/
+node_modules/
+__pycache__/
+*.pyc
+build/
+dist/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.log
+*.sock
+.env*

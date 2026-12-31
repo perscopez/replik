@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "entries": 135054,
+ "phrases": 10214,
+ "forms": 662753,
+ "shard": 512,
+ "headBlock": 64,
+ "buckets": 4096,
+ "turkish": 45654,
+ "own": 1267,
+ "sources": [
+  {
+   "k": "d",
+   "name": "Deutsches Wiktionary",
+   "url": "https://de.wiktionary.org",
+   "licence": "CC BY-SA 4.0",
+   "via": "https://kaikki.org/dewiktionary/"
+  },
+  {
+   "k": "t",
+   "name": "Vikisözlük (Türkçe)",
+   "url": "https://tr.wiktionary.org",
+   "licence": "CC BY-SA 4.0",
+   "via": "https://kaikki.org/trwiktionary/"
+  },
+  {
+   "k": "e",
+   "name": "English Wiktionary",
+   "url": "https://en.wiktionary.org",
+   "licence": "CC BY-SA 4.0",
+   "via": "https://kaikki.org/dictionary/German/"
+  },
+  {
+   "k": "w",
+   "name": "WikDict de-tr 2025.11.21",
+   "url": "https://www.wikdict.com",
+   "licence": "CC BY-SA 3.0"
+  },
+  {
+   "k": "f",
+   "name": "FrequencyWords (OpenSubtitles 2018)",
+   "url": "https://github.com/hermitdave/FrequencyWords",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "k": "z",
+   "name": "Replik: işlev kelimeleri, sık kelimelerin ilk anlamı, fiil + edat ve iki parçalı bağlaçlar (tools/dict/closed.tsv, prefer.tsv, bund.tsv)",
+   "url": "",
+   "licence": "elle yazıldı"
+  },
+  {
+   "k": "o",
+   "name": "Wortgarten listelerin",
+   "url": "",
+   "licence": "kişisel"
+  }
+ ]
+}

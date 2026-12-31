@@ -1,0 +1,13 @@
+Third-Party Dictionary Data Notice
+
+The MIT License in `LICENSE` applies to the source code of Replik.
+
+The compiled dictionary files under `extension/dict/` incorporate third-party
+lexical data licensed under Creative Commons Attribution-ShareAlike licenses:
+
+- German, Turkish, and English Wiktionary extracts (`kaikki.org`) — CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+- WikDict de-tr (2025.11.21) — CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+- FrequencyWords (OpenSubtitles 2018) — CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Oku · Replik</title>
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../icons/icon-48.png">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="oku.css">
+</head>
+<body class="oku">
+<header class="oku-bar" id="oku-bar" data-no-read>
+  <div class="oku-bar-in">
+    <a class="act bare oku-back" id="oku-back" href="home.html#kitaplik" title="Kitaplığa dön" aria-label="Kitaplığa dön"><span>Kitaplık</span></a>
+    <span class="oku-bar-title" id="oku-bar-title" lang="de" aria-hidden="true"></span>
+    <div class="oku-bar-right" id="oku-bar-right">
+      <div class="oku-size" role="group" aria-label="Yazı boyutu">
+        <button class="act bare small" id="oku-dec" type="button" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
+        <button class="act bare small" id="oku-inc" type="button" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
+      </div>
+      <label class="oku-tr-sw" id="tr-switch" hidden><input class="sw" type="checkbox" role="switch" aria-label="Türkçe çevirileri göster"><span>Türkçe</span></label>
+      <span id="oku-watch-slot"></span>
+    </div>
+  </div>
+  <div class="oku-prog" aria-hidden="true"><i id="oku-prog-fill"></i></div>
+</header>
+<main id="book" aria-busy="true">
+  <header id="book-top" data-no-read></header>
+  <article id="book-text" lang="de"></article>
+  <footer id="book-end" class="oku-end" data-no-read hidden></footer>
+</main>
+<script src="../lib/core.js"></script>
+<script src="../lib/captions.js"></script>
+<script src="../lib/tongue.js"></script>
+<script src="../lib/sinn.js"></script>
+<script src="../lib/regie.js"></script>
+<script src="../ui/style.js"></script>
+<script src="../ui/parts.js"></script>
+<script src="../ui/card.js"></script>
+<script src="../reader/text.js"></script>
+<script src="../reader/reader.js"></script>
+<script src="shelf.js"></script>
+<script src="oku.js"></script>
+</body>
+</html>

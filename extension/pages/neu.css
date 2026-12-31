@@ -1,0 +1,70 @@
+/* What is new: one row per thing (words left, the living example right), hairlines between them; on a phone words, example, button. */
+.neu-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 24px; padding: 8px 0 12px; border-bottom: 1px solid var(--line); }
+.neu-more { margin: 32px 0 0; }
+.neu-strip p { flex: 1 1 320px; margin: 0; }
+.neu-strip .act.icon { flex: none; }
+@media (max-width: 480px) { .neu-strip .act.icon { margin-left: auto; } }
+
+.neu { max-width: 960px; margin-inline: auto; }
+.neu-item { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr; column-gap: 48px; margin: 0; padding: 24px 0; border-top: 1px solid var(--line); }
+.neu-item > :is(h2, h3) { grid-column: 1; margin: 0 0 8px; font: 600 20px/1.3 var(--head); }
+.neu-item > p { grid-column: 1; margin: 0 0 16px; max-width: 40ch; color: var(--dim); text-wrap: pretty; }
+.neu-item > .act.act { grid-column: 1; justify-self: start; align-self: start; }
+.neu-demo { grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
+.neu-how { margin: 48px 0 16px; font: 700 26px/1.25 var(--head); outline: 0; }
+
+/* the subtitle plate, on a screen of its own */
+.neu-screen { position: relative; isolation: isolate; height: 104px; border-radius: 12px; overflow: hidden; background: #12100d; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.neu-say { min-height: 2.9em; margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
+.neu-say b { font: 600 15px/1.45 var(--head); color: var(--ink); }
+.neu-say span { display: block; }
+
+.neu-film { max-width: 280px; }
+.neu-film p { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
+.neu-film code { font: 12.5px var(--mono); }
+
+.neu-book { display: grid; grid-template-columns: minmax(0, 208px) minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+.neu-book:focus-visible { outline: 2px solid var(--mark); outline-offset: 4px; }
+.neu-excerpt { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; font: 15px/1.6 var(--head); color: var(--dim); }
+
+.neu-video { max-width: 280px; }
+.neu-video-title, .neu-both { margin: 8px 0; font: 600 17px/1.35 var(--head); }
+.neu-both p { margin: 0 0 4px; }
+.neu-both p[lang="tr"] { font: 15px/1.45 var(--body); color: var(--dim); }
+.neu-video .act.act { gap: 4px; }
+
+.neu-card { max-width: 400px; }
+.neu-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--dim); }
+.neu-keys kbd { display: grid; place-items: center; min-width: 56px; height: 56px; padding: 0 14px; border: 1px solid var(--rule-strong); border-bottom-width: 3px; border-radius: 12px; background: var(--elev); font: 600 20px/1 var(--body); color: var(--ink); }
+.neu-field { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 400px; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-strong); border-radius: 12px; background: var(--paper); font: 15px/1.45 var(--body); color: var(--dim); text-align: left; cursor: pointer; }
+.neu-field:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
+/* gestures */
+.neu-track { display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
+.neu-track i { display: block; height: 100%; background: var(--mark); transform: scaleX(0); transform-origin: 0 50%; transition: transform .1s linear; }
+.neu-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.neu-row .act { flex: none; }
+.neu-row .neu-say { flex: 1; min-height: 0; margin: 0; padding-top: 7px; }
+.neu-pick { margin: 0; font: 20px/1.7 var(--head); user-select: text; -webkit-user-select: text; }
+.neu-picked { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 12px 0 0; }
+.neu-picked[hidden] { display: none; }
+.neu-picked dt { font: 600 15px/1.45 var(--head); }
+.neu-picked dd { margin: 0; color: var(--dim); }
+.neu-lines { list-style: none; margin: 8px 0 0; padding: 0; }
+.neu-lines button { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--dim); font: 15px/1.45 var(--head); text-align: left; cursor: pointer; }
+.neu-lines button[aria-current] { background: var(--sunk); color: var(--ink); }
+.neu-lines button:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
+.neu-lines time { font: 12.5px/1.45 var(--body); font-variant-numeric: tabular-nums; color: var(--soft); }
+@media (any-hover: hover) { .neu-lines button:hover { color: var(--ink); } }
+@media (pointer: coarse) { .neu-lines button { min-height: 44px; } }
+@media (any-pointer: coarse) { .neu .act.small, aside.neu-strip .act { min-height: 44px; } aside.neu-strip .act.icon { width: 44px; } }
+@media (prefers-reduced-motion: reduce) { .neu-track i { transition: none; } }
+
+@media (max-width: 760px) {
+  .neu-item { display: block; padding: 24px 0; }
+  .neu-item > .act.act { margin-top: 16px; }
+  .neu-item > p { max-width: none; }
+  .neu-book { grid-template-columns: minmax(0, 148px) minmax(0, 1fr); gap: 12px; }
+  .neu-pick { font-size: 17px; }
+}
+@media (max-width: 360px) { .neu-book { grid-template-columns: minmax(0, 1fr); } }

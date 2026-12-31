@@ -1,0 +1,79 @@
+# Words that belong together although they stand apart. Written by hand like closed.tsv: grammar only.
+# The meanings of verbs, nouns and adjectives are never written here, they come from the dictionary.
+# r = government: preposition, case (A/D), class, the words that ask for it. "~" before a verb: only with sich, "!": only with es.
+r	an	A	v	denken glauben erinnern ~erinnern ~gewöhnen gewöhnen ~wenden grenzen appellieren ~anpassen anpassen ~halten ~klammern vermieten weiterleiten
+r	an	D	v	arbeiten teilnehmen leiden sterben zweifeln erkennen liegen mangeln hindern ~beteiligen scheitern ~orientieren erkranken verzweifeln vorbeikommen vorbeigehen vorbeifahren vorbeilaufen mitwirken ~rächen festhalten
+r	auf	A	v	achten achtgeben antworten aufpassen anspielen ankommen ~berufen ~beschränken beschränken ~beziehen drängen eingehen ~einigen ~einlassen ~einstellen ~freuen hinweisen hoffen hören ~konzentrieren konzentrieren reagieren schießen schimpfen ~spezialisieren ~verlassen verzichten ~vorbereiten vorbereiten vertrauen verweisen warten wirken zählen zielen abzielen zugehen zukommen zurückgreifen zurückkommen zurückführen zutreffen stoßen hindeuten hinauslaufen ~auswirken übertragen schwören pfeifen umsteigen
+r	auf	D	v	basieren beruhen bestehen beharren
+r	aus	D	v	bestehen ~ergeben folgen resultieren schließen stammen entstehen lernen ~zusammensetzen
+r	bei	D	v	~bedanken ~beschweren ~entschuldigen ~erkundigen helfen ~bewerben ~melden
+r	durch	A	v	ersetzen
+r	für	A	v	~bedanken danken ~begeistern ~eignen ~einsetzen ~entscheiden ~entschuldigen gelten halten ~interessieren kämpfen sorgen ~schämen ~engagieren stimmen werben demonstrieren bezahlen zahlen ausgeben
+r	gegen	A	v	demonstrieren kämpfen protestieren ~wehren verstoßen ~entscheiden verlieren gewinnen tauschen
+r	in	A	v	~verlieben ~verwandeln verwandeln einteilen aufteilen einwilligen geraten ~vertiefen ~einmischen investieren
+r	in	D	v	~irren ~täuschen
+r	mit	D	v	anfangen beginnen aufhören ~abfinden ~auseinandersetzen ~auskennen ~befassen ~beschäftigen rechnen reden sprechen ~streiten streiten telefonieren ~treffen ~unterhalten ~verabreden vergleichen ~verstehen verbinden versorgen übereinstimmen umgehen zusammenhängen zusammenarbeiten diskutieren
+r	nach	D	v	fragen ~erkundigen suchen ~sehnen riechen schmecken streben ~richten greifen rufen aussehen klingen forschen verlangen duften stinken
+r	über	A	v	~ärgern ~aufregen ~beklagen ~beschweren berichten diskutieren ~freuen informieren ~informieren klagen lachen nachdenken reden sprechen streiten ~streiten ~unterhalten ~wundern urteilen verfügen schimpfen spotten staunen erzählen abstimmen verhandeln philosophieren jammern ~amüsieren
+r	um	A	v	!gehen !~handeln ~bemühen ~bewerben bitten ~kümmern kämpfen trauern wetten ~streiten streiten ~drehen beneiden betteln konkurrieren bangen
+r	unter	D	v	leiden
+r	von	D	v	abhängen abraten absehen ausgehen ~befreien befreien berichten ~erholen erfahren erzählen handeln halten hören leben profitieren reden sprechen träumen ~trennen trennen überzeugen ~überzeugen ~unterscheiden unterscheiden ~verabschieden verlangen wissen ~distanzieren zeugen schwärmen abweichen ablenken abhalten ausschließen abbringen
+r	vor	D	v	~fürchten fliehen flüchten schützen ~schützen warnen ~ekeln bewahren ~hüten retten ~verstecken zittern weglaufen
+r	zu	D	v	beitragen dienen einladen ~entschließen ~entwickeln führen gehören gratulieren passen raten überreden zwingen auffordern neigen ermutigen ~äußern zählen veranlassen verurteilen verpflichten ~verpflichten tendieren ~bekennen gelangen ernennen verführen
+r	an	A	n	Erinnerung Glaube Gedanke Anpassung Anschluss
+r	an	D	n	Interesse Mangel Zweifel Bedarf Teilnahme Beteiligung Kritik Schuld Anteil
+r	auf	A	n	Antwort Anspruch Aussicht Einfluss Hoffnung Hinweis Lust Recht Reaktion Rücksicht Bezug Verzicht Vorbereitung Angriff Wirkung Appetit Hunger Durst
+r	für	A	n	Beispiel Grund Verantwortung Verständnis Voraussetzung Beweis Ersatz Vorliebe Bedingung
+r	gegen	A	n	Abneigung Protest Verstoß Widerstand Allergie
+r	in	A	n	Vertrauen Einblick Eingriff Investition
+r	mit	D	n	Erfahrung Gespräch Problem Verabredung Mitleid Schwierigkeit Streit Geduld Kontakt Zusammenarbeit Vergleich
+r	nach	D	n	Frage Suche Sehnsucht Bedürfnis Nachfrage Verlangen
+r	über	A	n	Ärger Beschwerde Information Kontrolle Überblick Diskussion Bericht
+r	um	A	n	Sorge Kampf Streit
+r	von	D	n	Ahnung Vorstellung
+r	vor	D	n	Angst Furcht Respekt Schutz Warnung Flucht Ekel Achtung
+r	zu	D	n	Beziehung Gelegenheit Mut Beitrag Einladung Zugang Bereitschaft Verhältnis Meinung Einstellung
+r	an	A	a	gewöhnt
+r	an	D	a	interessiert beteiligt schuld
+r	auf	A	a	stolz neugierig gespannt eifersüchtig neidisch angewiesen böse wütend sauer aufmerksam
+r	bei	D	a	beliebt
+r	für	A	a	bekannt dankbar geeignet verantwortlich zuständig typisch wichtig charakteristisch
+r	gegen	A	a	allergisch immun
+r	in	A	a	verliebt
+r	mit	D	a	befreundet beschäftigt einverstanden fertig verheiratet verlobt verwandt zufrieden vertraut vergleichbar
+r	nach	D	a	verrückt süchtig
+r	über	A	a	froh traurig glücklich enttäuscht erstaunt überrascht verärgert empört entsetzt
+r	von	D	a	abhängig unabhängig begeistert überzeugt enttäuscht fasziniert beeindruckt genervt
+r	zu	D	a	bereit fähig unfähig freundlich nett entschlossen
+# c = connectors with two parts: first part, second part ("|" = or), title, Turkish
+c	entweder	oder	entweder … oder	ya … ya da
+c	weder	noch	weder … noch	ne … ne de
+c	sowohl	als auch|wie auch|als|wie	sowohl … als auch	hem … hem de
+c	nicht nur|nicht bloß|nicht allein	sondern auch|sondern	nicht nur … sondern auch	yalnızca … değil, aynı zamanda
+c	nicht|kein	sondern	nicht … sondern	… değil, … (aksine)
+c	zwar	aber|doch|jedoch|allerdings|dennoch|trotzdem	zwar … aber	gerçi … ama
+c	einerseits	andererseits|andrerseits	einerseits … andererseits	bir yandan … öte yandan
+c	zum einen	zum anderen|zum andern	zum einen … zum anderen	bir yandan … öte yandan
+c	teils	teils	teils … teils	kısmen … kısmen
+c	mal	mal	mal … mal	bazen … bazen
+c	je	desto|umso	je … desto	ne kadar … o kadar
+c	um	zu	um … zu	-mek için
+c	ohne	zu	ohne … zu	-meden
+c	statt|anstatt	zu	statt … zu	-mek yerine
+c	so	dass	so … dass	o kadar … ki
+c	so	als ob|als wenn	so …, als ob …	sanki … gibi
+c	so ein|so eine|so einen|so einem|so einer|so eines	wie	so ein … wie	… gibi bir
+c	so|genauso|ebenso	wie	so … wie	… kadar
+c	wenn	dann	wenn … dann	eğer … o zaman
+c	was	für	was … für	nasıl bir, ne tür
+c	von	bis	von … bis	-den … -e kadar
+c	von|vom	an	von … an	-den itibaren
+c	von|vom	aus	von … aus	-den, -den bakınca
+c	um	herum	um … herum	-in etrafında
+c	um	willen	um … willen	-in hatırı için
+# t  first parts of separable verbs that the particle list in lib/satz.js does not have; every one is checked against the dictionary
+#    1 = closes its clause like a particle, 2 = an adjective, adverb or infinitive: only as the very last word of its clause; "=": only with these verbs
+t	1	leid weh wahr=nehmen,haben kaputt übrig überein auseinander durcheinander beiseite hindurch hinweg umher hinterher dahinter dazwischen daneben ran dran drauf rauf zugute abhanden wett=machen inne tot bekannt schief stand=halten weis=machen zunichte überhand aufeinander aneinander zuwider zugrunde entzwei kund vorlieb
+t	2	schwer leicht voll=stopfen,tanken,laufen,pumpen,kotzen,fressen,füllen,labern,machen,packen,laden,schreiben klein groß offen krank sauber fertig bereit leer satt lieb=haben,gewinnen nahe näher richtig falsch still allein breit locker blau schwarz fremd=gehen,schämen zufrieden sicher=stellen quer acht=geben übel=nehmen irre=führen,machen,werden verloren bloß=stellen,legen hängen stecken liegen sitzen=lassen fallen=lassen bestehen lahm krumm flach warm kalt trocken glatt rad eis gut=tun,gehen,heißen schlecht=machen,reden hier=bleiben,lassen dafür=können ruhig dicht wach halt=machen kehrt=machen bleiben=lassen
+# s  verbs that take "sich" for "each other" besides those the dictionary marks
+s	kennenlernen treffen sehen verstehen wiedersehen begegnen

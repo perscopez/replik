@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+// garden [name] [light|dark] [WxH] [repo]: the whole way to the Wortgarten in a silent lab, against the stand-in (invented accounts).
+// Prints ok / BAD per step, puts pictures into $REPLIK_RUN/<name>/shots and one contact sheet, and ends the lab itself.
+'use strict';
+const { spawn, execFileSync } = require('node:child_process');
+const path = require('node:path');
+const [name = 'garten', mode = 'light', size = '1280x860', repo = path.join(__dirname, '../../..')] = process.argv.slice(2);
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+let port, server, env, bad = 0, shots = 0;
+
+const k = (...args) => execFileSync(path.join(__dirname, 'k'), [name, ...args.map(String)], { env, encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
+const PAGE = `const send = (op, d) => browser.runtime.sendMessage({ op, ...d });
+  const rest = ms => new Promise(ok => setTimeout(ok, ms));
+  const box = () => document.querySelector('main .wg');
+  const press = t => { const b = [...box().querySelectorAll('button')].find(x => x.textContent.trim() === t); if (b) b.click(); return !!b; };
+  const quiet = async () => { for (let i = 0; i < 80 && box().querySelector('[aria-busy]'); i++) await rest(150); await rest(250); };
+`;
+const ev = body => { const out = k('eval', `${PAGE}const f = async () => { ${body} };\nreturn JSON.stringify((await f()) ?? null);`); try { return JSON.parse(out); } catch { throw new Error('lab: ' + out); } };
+const ctl = async q => (await fetch(`http://127.0.0.1:${port}/ctl`, { method: 'POST', body: JSON.stringify(q) })).json();
+const server0 = async (i = 0) => (await ctl({ do: 'state' }))[i];
+
+function check(label, good, detail) {
+  if (!good) bad++;
+  console.log((good ? 'ok   ' : 'BAD  ') + label + (good || detail === undefined ? '' : '  → ' + JSON.stringify(detail).slice(0, 400)));
+}
+const twice = cards => { const seen = new Set(), out = []; for (const c of cards) { const key = c.article + ' ' + c.word; seen.has(key) ? out.push(key) : seen.add(key); } return out; };
+
+const words = () => ev(`return (await send('words')).map(r => ({ k: r.k, w: r.w, tr: r.tr, s: r.wg.s, err: r.wg.err }))`);
+const word = key => words().find(r => r.k === key);
+const state = () => ev(`return send('wortgarten')`);
+/** saves a dictionary word and waits until the sending that started is over */
+const save = key => ev(`const id = await send('find', { key: ${JSON.stringify(key)} });
+  if (id == null) throw new Error('not in the dictionary: ${key}');
+  const r = await send('save', { id }); const x = await send('send', { key: r.k }); return { s: x.rec.wg.s, tr: x.rec.tr, problem: x.wg.problem, on: x.wg.on }`);
+const sync = () => ev(`return send('sync')`);
+const settings = () => { k('go', '#bugun'); k('go', '#ayarlar'); k('wait', 'document.querySelector("main .wg")'); };
+/** the settings box and what it says */
+function look(label) {
+  ev(`box().scrollIntoView({ block: 'center' }); await rest(350); return 1`);
+  k('shot', String(++shots).padStart(2, '0') + '-' + label);
+  return ev(`return box().innerText.replace(/\\s+/g, ' ').trim()`);
+}
+/** signs in through the form, the way a person does */
+function connect(email, password) {
+  return ev(`if (!box().querySelector('input[type=password]')) { press('Bağlan') || press('Giriş yap'); await rest(150); press('Şifreyle gir'); await rest(150); }
+    const put = (sel, v) => { const i = box().querySelector(sel); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    put('input[type=email]', ${JSON.stringify(email)}); put('input[type=password]', ${JSON.stringify(password)});
+    box().querySelector('form').requestSubmit(); await rest(200); await quiet();
+    return { said: box().querySelector('.wg-err')?.textContent || '', on: (await send('wortgarten')).on }`);
+}
+const disconnect = () => ev(`press('Bağlantıyı kes'); await rest(200); await quiet(); return (await send('wortgarten')).on`);
+
+async function run() {
+  // ---- never connected
+  const before = words();
+  check('start: the demo words are here and nothing has left', before.length === 12 && !(await server0()).requests, before.length);
+  settings();
+  check('not connected: the box says what connecting does', /Wortgarten/.test(look('not-connected')));
+
+  const attempts = [['wrong password', null, 'geheim000', /şifre hatalı/i], ['no network', { do: 'down' }, 'geheim123', /ulaşılamadı|internet/i],
+    ['server slow', { do: 'slow', ms: 5500 }, 'geheim123', /ulaşılamadı|yanıt vermiyor/i], ['server error', { do: 'fail', status: 500 }, 'geheim123', /yanıt vermiyor/i]];
+  for (const [label, trouble, password, expected] of attempts) {
+    if (trouble) await ctl(trouble);
+    const r = connect('ben@ornek.de', password);
+    look('connect-' + label.replace(/ /g, '-'));
+    await ctl({ do: 'up' }); await ctl({ do: 'slow', ms: 0 }); await ctl({ do: 'fail', status: 0 });
+    check(`connect, ${label}: not connected, and the reason is said`, !r.on && expected.test(r.said), r);
+  }
+  check('after the failed tries the server has no card', !(await server0()).cards.length);
+
+  // ---- first connection, with a card already there
+  await ctl({ do: 'put', id: 'own-glueck', card: { word: 'Glück', article: 'das', partOfSpeech: 'noun', meaning: 'baht', reviews: 4, interval: 9 } });
+  const first = connect('ben@ornek.de', 'geheim123');
+  settings(); look('connected');
+  let all = words(), here = await server0();
+  const sendable = all.filter(r => r.tr);
+  check('connect: signed in', first.on && !first.said, first);
+  check('first load: every word with Turkish is in the garden once', here.cards.length === sendable.length && !twice(here.cards).length, { server: here.cards.length, words: sendable.length, twice: twice(here.cards) });
+  check('first load: their state says so', sendable.every(r => r.s === 'sent' || r.s === 'have'), sendable.filter(r => !/sent|have/.test(r.s)));
+  const own = here.cards.find(c => c.id === 'own-glueck');
+  check('a card that was already there is left as it is', word('Glück|nn').s === 'have' && own && own.meaning === 'baht' && here.rows.find(r => r.key === 'card:own-glueck').version === 1, own);
+  check('words without Turkish wait at home', all.filter(r => !r.tr).every(r => r.s === 'wait'), all.filter(r => !r.tr));
+
+  // ---- saving while connected
+  let n = here.cards.length, r = save('Haus|nn');
+  check('save online: the card arrives', r.s === 'sent' && (await server0()).cards.length === ++n, r);
+
+  await ctl({ do: 'down' });
+  r = save('Baum|nm');
+  check('save offline: the word waits, nothing sent', r.s === 'wait' && (await server0()).cards.length === n, r);
+  k('go', '#kelimeler'); await sleep(500); k('shot', String(++shots).padStart(2, '0') + '-words-waiting');
+  settings();
+  const off = look('offline-box');
+  check('save offline: the box says it waits and will go out', /sırada|bekliyor/i.test(off) && !/Hepsi gönderildi/.test(off), off);
+  await ctl({ do: 'up' }); sync();
+  check('back online: it goes out, once', word('Baum|nm').s === 'sent' && (await server0()).cards.length === ++n, word('Baum|nm'));
+
+  await ctl({ do: 'lose' });
+  save('Tisch|nm'); sync(); sync();
+  here = await server0();
+  check('the answer got lost on the way: still exactly one card', word('Tisch|nm').s === 'sent' && here.cards.length === ++n && !twice(here.cards).length, { r: word('Tisch|nm'), twice: twice(here.cards) });
+
+  ev(`const id = await send('find', { key: 'Stuhl|nm' }); await Promise.all([send('save', { id }), send('save', { id })]); await send('send', {}); await send('save', { id }); await send('send', {}); return 1`);
+  here = await server0();
+  check('the same word saved twice (and once more): one card', here.cards.filter(c => c.word === 'Stuhl').length === 1 && words().filter(x => x.w === 'Stuhl').length === 1 && here.cards.length === ++n, here.cards.filter(c => c.word === 'Stuhl'));
+
+  await ctl({ do: 'put', id: 'own-fenster', card: { word: 'Fenster', article: 'das', partOfSpeech: 'noun', meaning: 'cam', reviews: 2, interval: 3 } });
+  n++;
+  r = save('Fenster|nn');
+  here = await server0();
+  check('a word that is already there: told so, the card untouched', r.s === 'have' && here.cards.length === n && here.rows.find(x => x.key === 'card:own-fenster').version === 1, r);
+
+  // ---- the session ends
+  await ctl({ do: 'expire' });
+  r = save('Straße|nf');
+  let s = state();
+  check('session ended: the word waits', r.s === 'wait' && !s.on && (await server0()).cards.length === n, { r, on: s.on });
+  settings();
+  const over = look('session-ended');
+  check('session ended: the box says so and what to do', /oturum/i.test(over) && /giriş/i.test(over), over);
+  const again = connect('ben@ornek.de', 'geheim123');
+  here = await server0();
+  check('signed in again: it goes out, once', again.on && word('Straße|nf').s === 'sent' && here.cards.length === ++n && !twice(here.cards).length, { again, w: word('Straße|nf') });
+
+  // ---- disconnect
+  settings();
+  const on = disconnect();
+  const commits = (await server0()).commits;
+  save('Wohnung|nf');
+  here = await server0();
+  check('disconnected: saved words wait, the server hears nothing', !on && word('Wohnung|nf').s === 'wait' && here.commits === commits && here.cards.length === n, word('Wohnung|nf'));
+  settings(); look('disconnected');
+
+  // ---- another account
+  const benCards = here.cards.length;
+  const ela = connect('ela@ornek.de', 'geheim456');
+  settings(); look('other-account');
+  all = words(); here = await server0(1);
+  const due = all.filter(x => x.tr);
+  check('another account: its garden gets every word once', ela.on && here.cards.length === due.length && !twice(here.cards).length, { server: here.cards.length, words: due.length });
+  check('another account: no word is called deleted', !all.some(x => x.s === 'gone'), all.filter(x => x.s === 'gone').map(x => x.w));
+  check('another account: the first one is not touched', (await server0()).cards.length === benCards);
+  settings(); disconnect();
+  const back = connect('ben@ornek.de', 'geheim123');
+  all = words(); here = await server0();
+  check('back to the first account: only what was missing is added, nothing doubled', back.on && !twice(here.cards).length && here.cards.length === benCards + 1 && all.filter(x => x.tr).every(x => /sent|have/.test(x.s)), { before: benCards, now: here.cards.length, twice: twice(here.cards) });
+
+  // ---- many waiting words
+  settings(); disconnect();
+  n = (await server0()).cards.length;
+  const many = { app: 'replik', version: 2, data: {} };
+  for (let i = 0; i < 200; i++) { const w = 'Probewort' + String(i).padStart(3, '0'); many.data['w:' + w + '|nn'] = { k: w + '|nn', w, cls: 'nn', tr: 'deneme ' + i, at: 1760000000000 + i, ex: [] }; }
+  ev(`await send('import', { text: ${JSON.stringify(JSON.stringify(many))} }); return 1`);
+  check('200 words waiting', words().filter(x => /^Probewort/.test(x.w) && x.s === 'wait').length === 200);
+  settings(); look('200-waiting');
+  await ctl({ do: 'lose' });
+  const t = Date.now();
+  connect('ben@ornek.de', 'geheim123');
+  sync(); sync();
+  here = await server0();
+  const probes = here.cards.filter(c => /^Probewort/.test(c.word));
+  check('200 waiting words: all arrive, none twice (one answer lost on the way)', probes.length === 200 && !twice(here.cards).length && words().filter(x => /^Probewort/.test(x.w) && x.s === 'sent').length === 200, { probes: probes.length, twice: twice(here.cards).length });
+  console.log('     (200 words took ' + ((Date.now() - t) / 1000).toFixed(1) + ' s including the form)');
+  settings(); look('200-sent');
+  k('go', '#kelimeler'); await sleep(700); k('shot', String(++shots).padStart(2, '0') + '-words-after');
+}
+
+(async () => {
+  server = spawn(process.execPath, [path.join(__dirname, 'garden-server.cjs'), '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  port = await new Promise((ok, no) => { server.stdout.once('data', d => ok(+String(d).trim())); server.once('exit', no); });
+  env = { ...process.env, REPLIK_GARDEN_PORT: String(port) };
+  try {
+    k('start', mode, size, repo); k('seed');
+    await run();
+    console.log('errors: ' + k('errors').replace(/\s+/g, ' '));
+    console.log(k('sheet', 4, 520));
+  } finally {
+    try { k('stop'); } catch { /* never started */ }
+    server.kill();
+  }
+  console.log(bad ? bad + ' step(s) BAD' : 'all steps ok');
+  process.exitCode = bad ? 1 : 0;
+})().catch(e => { console.error(e.message || e); server?.kill(); process.exitCode = 2; });

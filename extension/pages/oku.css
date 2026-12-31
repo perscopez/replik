@@ -1,0 +1,227 @@
+/* Replik: a quiet typographic page for reading. */
+:root {
+  --oku-bg: light-dark(#faf8f4, #141210);
+  --oku-bar-bg: light-dark(#faf8f4, #141210);
+  --oku-ink: light-dark(#1a1713, #efeae0);
+  --oku-dim: light-dark(#61584d, #a89f92);
+  --oku-sz: 19.5px;
+  --oku-bar-h: 52px;
+}
+
+.oku { background: var(--oku-bg); color: var(--oku-ink); }
+.oku [hidden] { display: none !important; }
+
+/* ---------- Slim sticky top bar ---------- */
+.oku-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--oku-bar-bg);
+  border-bottom: 1px solid var(--line);
+}
+.oku-bar-in {
+  max-width: 1060px;
+  min-height: var(--oku-bar-h);
+  margin: 0 auto;
+  padding: 6px clamp(14px, 3vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.oku-back { margin-inline-start: -8px; gap: 4px; color: var(--oku-dim); }
+.oku-bar-title {
+  flex: 1 1 0;
+  min-width: 0;
+  font: 600 15px/1.25 var(--head);
+  color: var(--oku-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+.oku-bar.scrolled .oku-bar-title { opacity: 1; transform: none; }
+
+.oku-bar-right { display: flex; align-items: center; gap: 8px; flex: none; margin-inline-start: auto; }
+.oku-size { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
+.oku-bar .oku-size .act.small { min-height: 28px; min-width: 34px; padding: 0 8px; font-weight: 600; font-size: 13px; color: var(--oku-ink); }
+.oku-tr-sw { display: inline-flex; align-items: center; gap: 7px; font: 500 13.5px/1.2 var(--body); color: var(--oku-ink); cursor: pointer; padding: 4px 2px; white-space: nowrap; }
+.oku-tr-sw .sw { transform: scale(.86); transform-origin: center; }
+
+.oku-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; overflow: hidden; }
+.oku-prog > i { display: block; width: 100%; height: 100%; background: var(--mark); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+
+/* ---------- Reading column: max 66ch, generous margins ---------- */
+#book {
+  width: 100%;
+  max-width: calc(66ch + 160px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) clamp(18px, 6vw, 80px) 148px;
+}
+#book-top, #book-text, #book-end { max-width: 66ch; margin-inline: auto; }
+
+#book-top {
+  margin-bottom: clamp(28px, 4vw, 44px);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.oku-src { font: 500 13.5px/1.4 var(--body); color: var(--oku-dim); margin: 0 0 8px; }
+#book-top h1 {
+  font: 700 clamp(26px, 4.2vw, 38px)/1.16 var(--head);
+  letter-spacing: -.018em;
+  color: var(--oku-ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  margin: 0;
+}
+.oku-meta { font: 400 13.5px/1.45 var(--body); font-variant-numeric: tabular-nums; color: var(--oku-dim); margin: 12px 0 0; }
+
+/* ---------- Paragraphs, timestamps & quiet Turkish toggle ---------- */
+.oku-part {
+  position: relative;
+  margin: 0 0 1.45em;
+}
+#book-text.oku-long .oku-part:not(.oku-huge) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+.oku-part.oku-huge .oku-de { text-wrap: wrap; }
+.oku-time {
+  display: inline-block;
+  margin: 0 0 6px;
+  font: 500 12.5px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--oku-dim);
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 2px 4px;
+  margin-inline-start: -4px;
+}
+.oku-jump { cursor: pointer; transition: color .14s ease, background-color .14s ease; }
+
+.oku-de {
+  font: 400 var(--oku-sz)/1.65 var(--head);
+  color: var(--oku-ink);
+  margin: 0;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.oku-de:focus-visible { outline: 2px solid var(--mark); outline-offset: 6px; border-radius: 4px; }
+
+.oku-tr-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin-top: 2px;
+  padding: 1px 7px;
+  margin-inline-start: -7px;
+  border-radius: 7px;
+  font: 500 12.5px/1.3 var(--body);
+  color: var(--oku-dim);
+  opacity: 0;
+  transition: opacity .16s ease, color .14s ease, background-color .14s ease;
+}
+.oku-part:focus-within .oku-tr-btn,
+.oku-tr-btn:focus-visible { opacity: 1; }
+body:not(.tr-all) .oku-part.tr-open .oku-tr-btn { opacity: 1; }
+
+.oku-tr {
+  margin: 8px 0 0;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--line);
+}
+.oku-tr p {
+  margin: 0;
+  font: 400 15.5px/1.6 var(--body);
+  color: var(--oku-dim);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* ---------- End of text ---------- */
+.oku-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+@media (any-hover: hover) {
+  .oku-part:hover .oku-tr-btn { opacity: 1; }
+  .oku-tr-btn:hover { background: var(--sunk); color: var(--oku-ink); }
+  .oku-jump:hover { background: var(--sunk); color: var(--oku-ink); }
+}
+
+@media (any-pointer: coarse) {
+  body:not(.tr-all) .oku-tr-btn { opacity: 1; min-height: 44px; padding: 4px 10px; margin-top: 4px; }
+  .oku-bar .oku-size .act.small { min-height: 44px; min-width: 44px; }
+  .oku-bar .oku-back { min-width: 44px; }
+  .oku-tr-sw { min-height: 44px; }
+  .oku-tr-sw .sw { transform: none; }
+  .oku-jump { position: relative; }
+  .oku-jump::after { content: ""; position: absolute; inset: -12px -4px; }
+}
+
+/* Wide screens (>= 1000px): 3-column symmetric grid keeps text centered at 66ch, timestamps in left margin & Turkish button in right margin, inside .oku-part so content-visibility never clips */
+@media (min-width: 1000px) {
+  #book { max-width: calc(66ch + 248px); padding-inline: 24px; }
+  #book-text { max-width: none; }
+  .oku-part {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 66ch) 76px;
+    column-gap: 24px;
+    align-items: start;
+    justify-content: center;
+  }
+  .oku-time {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    margin: .36em 0 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .oku-de { grid-column: 2; grid-row: 1; }
+  .oku-tr-btn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: start;
+    align-self: end;
+    margin: 0 0 2px;
+  }
+  .oku-tr { grid-column: 2; grid-row: 2; margin-top: 10px; }
+}
+
+@media (max-width: 600px) {
+  .oku-bar-in { gap: 6px; padding-inline: 12px; }
+  .oku-bar-title { display: none; }
+  .oku-bar-right { gap: 6px; }
+  #book { padding: 22px 18px 140px; }
+  .oku-end { margin-top: 32px; }
+}
+/* a small phone: the way back keeps only its arrow, so that the switch and "İzle" stay inside the bar */
+@media (max-width: 400px) {
+  .oku-bar-in:has(.oku-tr-sw:not([hidden])) .oku-back { width: 40px; padding: 0; justify-content: center; }
+  .oku-bar-in:has(.oku-tr-sw:not([hidden])) .oku-back span { display: none; }
+}
+/* the narrowest phones: 44 px controls only fit with the air between them taken out */
+@media (max-width: 359px) {
+  .oku-bar-in, .oku-bar-right { gap: 2px; }
+  .oku-bar-in { padding-inline: 6px; }
+  .oku-bar-right .act:not(.icon) { padding-inline: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oku-bar-title, .oku-tr-btn, .oku-jump { transition: none; }
+}

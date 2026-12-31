@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""weight NAME REPO [light|dark] [WxH] [seconds=120] — fresh silent kit, public watch pages only.
+RSS in MiB, CPU seconds / elapsed seconds as %, times in ms from navigationStart.
+Use fresh names. Alternate archived and working repos, compare medians of >= 3 pairs.
+"""
+import json, os, re, subprocess, sys, time
+from pathlib import Path
+
+kit = Path(__file__).resolve().parent
+name, repo, *options = sys.argv[1:]
+mode, size, seconds = (options + ['light', '1280x860', '120'][len(options):])
+root = Path(os.environ.get('REPLIK_RUN', '/tmp/replik-lab')) / name
+if not re.fullmatch(r'[a-z]+[0-9]+', name) or root.exists() or (root.parent/(name+'yt')).exists():
+    sys.exit('Use a fresh name ending in a number')
+out = {}
+def report(**values):
+    out.update(values)
+    print(json.dumps(values), flush=True)
+    (root / 'weight.json').write_text(json.dumps(out, indent=2) + '\n')
+
+def k(*args):
+    return subprocess.check_output([kit / 'k', name, *args], text=True, timeout=30).strip()
+
+def js(body, tab='0'):
+    s = k('eval', body, tab)
+    try: return json.loads(s)
+    except ValueError: return None  # navigation in flight
+
+def processes():
+    # XPC WebContent children are parented by launchd. Difference each opening
+    # separately; never add the RSS of unrelated browsers or a parallel lab.
+    rows = {}
+    for line in subprocess.check_output(['ps', '-axo', 'pid=,rss=,time=,comm='], text=True).splitlines():
+        if not line.endswith('/com.apple.WebKit.WebContent') or 'Simulator' in line: continue
+        pid, rss, cpu, _ = line.split(None, 3)
+        m, s = cpu.split(':')
+        rows[int(pid)] = (round(int(rss)/1024, 1), int(m)*60 + float(s))
+    return rows
+
+def new_pid(before, minimum):
+    candidates = [p for p, (rss, _) in processes().items() if p not in before and rss > minimum]
+    return candidates[0] if len(candidates) == 1 else None
+
+def mem():
+    ps = processes()
+    return dict(page=ps.get(page, [None])[0], background=ps.get(bg, [None])[0])
+
+def cpu():
+    start = time.monotonic()
+    a = processes().get(page)
+    time.sleep(5)
+    b = processes().get(page)
+    if a and b: return round(100*(b[1]-a[1])/(time.monotonic()-start), 1)
+
+stage = "document.getElementById('zeile-stage')?.shadowRoot"
+video = "document.querySelector('video')"
+ids = ['m9rk87XbqhY', '6tAMFeWl55o', 'EhOONXEZRTA', 'yY6Ej8ovVU8', 'G-WTBhyoK7o', 'm9rk87XbqhY']
+try:
+    before = processes()
+    k('start', mode, size, repo)
+    time.sleep(.4)
+    early = new_pid(before, 25)
+    k('open', 'pages/home.html')
+    k('wait', 'globalThis.Zeile?.send')
+    time.sleep(.5)
+    bg = early or new_pid(before, 30)
+    report(backgroundPid=bg, coldHome=processes().get(bg, [None])[0])
+    lookup = js("""
+      const Z=globalThis.Zeile, times=[];
+      for(let i=0;i<100;i++){
+        const a=performance.now(), id=await Z.send('find',{key:'Haus|nn'});
+        if(id==null)throw Error('find');
+        times.push(performance.now()-a);
+      }
+      const a=performance.now(), hits=await Z.send('search',{q:'Haus'});
+      return {first:times[0], hundredth:times[99], warmMean:times.slice(1).reduce((a,b)=>a+b)/99,
+        search:performance.now()-a, hit:hits[0]?.h[0]};
+    """)
+    report(lookup=lookup, searched=processes().get(bg, [None])[0])
+    k('raw','close?t=0')
+    k('seed')
+    k('shot','1-home')
+    report(home=processes().get(bg, [None])[0])
+    k('raw','close?t=0')
+    k('open','pages/oku.html?id=web%3Atages')
+    time.sleep(1.5)
+    report(reader=processes().get(bg, [None])[0], readerChars=js("return document.getElementById('book-text')?.innerText.length"))
+    k('raw','close?t=0')
+    k('stop')
+    name += 'yt'
+    before = processes()
+    k('start', mode, size, repo)
+    time.sleep(.4)
+    bg = new_pid(before, 25)
+    before = processes()
+    start = time.monotonic()
+    k('open','https://www.youtube.com/watch?v='+ids[0])
+    time.sleep(.45)
+    early = new_pid(before, 45)
+    line = None
+    ads = False
+    while time.monotonic()-start < 50:
+        line = js("""
+          const no=[...document.querySelectorAll('button')].find(b=>/^(Reject all|Alle ablehnen|Tümünü reddet)$/i.test(b.textContent.trim()));
+          if(no){no.click();return null}
+          if(document.querySelector('#movie_player.ad-showing')){
+            const b=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');
+            const r=b?.getBoundingClientRect();
+            return {ad:true,skip:r?.width?'x='+Math.round(r.x+r.width/2)+'&y='+Math.round(r.y+r.height/2):null}
+          }
+          const v=document.querySelector('video'); if(!v)return null;
+          if(v.paused)v.play().catch(()=>{});
+          const root=document.getElementById('zeile-stage')?.shadowRoot;
+          const w=root?.querySelector('.de .w');
+          if(!w||!w.getClientRects().length)return null;
+          const ms=performance.now();
+          if(!root.querySelector('.de .w.known,.de .w.n'))return {ms,card:null};
+          v.pause();
+          let click, word;
+          for(let i=0;i<125;i++){
+            const s=document.getElementById('zeile-stage')?.shadowRoot;
+            if(s?.querySelector('.card .senses'))return {ms,click,card:performance.now(),word};
+            if(i%15===1 && !s?.querySelector('.card')){
+              const x=s?.querySelector('.de .w.known,.de .w.n');
+              if(x){word=x.textContent;click=performance.now();x.click()}
+            }
+            await new Promise(r=>setTimeout(r,20));
+          }
+          return {ms,card:null};
+        """)
+        if line and line.get('ad'):
+            ads = True
+            if line['skip']: k('mouse',line['skip'])
+            line=None
+            time.sleep(.3)
+        if line: break
+        time.sleep(.08)
+    page = early if processes().get(early, [0])[0] > 170 else new_pid(before, 200)
+    report(ads=ads, watchBackgroundPid=bg, pagePid=page, line=line, firstRSS=mem(), captions=js("return performance.getEntriesByType('resource').filter(e=>e.name.includes('/api/timedtext')).map(e=>[Math.round(e.startTime), Math.round(e.responseEnd)])"))
+    time.sleep(.25)
+    # Responsive layout can close a card as controls settle. Re-open it for
+    # the photograph only, without replacing the first measured response.
+    if line and line.get('card'):
+        js("""
+          const r=document.getElementById('zeile-stage')?.shadowRoot;
+          if(!r?.querySelector('.card .senses')?.getClientRects().length){
+            document.querySelector('video')?.pause();
+            r?.querySelector('.de .w.known,.de .w.n')?.click();
+            await new Promise(resolve=>setTimeout(resolve,230));
+          }
+          return true;
+        """)
+    k('shot','2-card')
+    k('key','Escape')
+    js(video+'.pause(); return true')
+    time.sleep(.6)
+    k('shot','3-watch')
+    report(idleCPU=cpu())
+    js(video+'.play().catch(()=>{});return true')
+    time.sleep(1)
+    t = js('return '+video+'.currentTime')
+    report(playingCPU=cpu(), advanced=js('return '+video+'.currentTime')-t)
+    time.sleep(max(0, float(seconds)-(time.monotonic()-start)))
+    report(seconds=round(time.monotonic()-start), watch=mem(), position=js('return '+video+'.currentTime'))
+    changes=[]
+    for vid in ids[1:]:
+        ok = js("""
+          const v='%s', app=document.querySelector('ytd-app');
+          if(!app)return false;
+          const endpoint={watchEndpoint:{videoId:v},commandMetadata:{webCommandMetadata:{url:'/watch?v='+v,webPageType:'WEB_PAGE_TYPE_WATCH',rootVe:3832}}};
+          app.dispatchEvent(new CustomEvent('yt-navigate',{bubbles:true,composed:true,detail:{endpoint}}));
+          return true;
+        """ % vid)
+        if not ok: break
+        try: k('wait', "document.getElementById('movie_player')?.getVideoData?.()?.video_id==='"+vid+"'", '0','10')
+        except subprocess.CalledProcessError: break
+        time.sleep(4)
+        changes.append(dict(id=vid, **mem(), stages=js("return document.querySelectorAll('#zeile-stage').length")))
+        report(changes=changes)
+    report(changed=len(changes), errors=json.loads(k('errors')))
+finally:
+    k('stop')
+    if name.endswith('yt'):
+        for shot in (root.parent/name/'shots').glob('*.png'):
+            os.link(shot,root/'shots'/shot.name)
+        name = root.name
+    if list((root/'shots').glob('*.png')): print(k('sheet','3','480' if mode=='light' else '330'))

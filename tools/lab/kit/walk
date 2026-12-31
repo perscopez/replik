@@ -1,0 +1,14 @@
+#!/bin/zsh
+# walk <name> [tab] [max stops] [back]   presses Tab (Option+Tab: WebKit then stops on every control) and prints one line per stop: role, name, class, position, states, and what is wrong with it.
+# It starts where the focus is (`from=top` in the environment starts at the top of the page) and ends when a control comes round again or the focus leaves the page.
+KIT=${0:A:h}; N=$1; T=${2-0}; MAX=${3-80}; mod=alt; [[ ${4-} == back ]] && mod=alt%2Bshift
+[[ ${from-} == top ]] && $KIT/k $N eval 'document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); return 1' $T >/dev/null
+$KIT/k $N eval "delete window.__walk; $(<$KIT/walk.js)" $T >/dev/null
+js=$(<$KIT/walk.js); out=0
+for i in {1..$MAX}; do
+  $KIT/k $N key "code=48&chars=%09&mod=$mod" $T >/dev/null
+  r=$($KIT/k $N eval "$js" $T)
+  if [[ $(jq -r '.out // false' <<<$r) == true ]]; then echo "$i -- left the page"; (( ++out > 1 )) && break; continue; fi
+  [[ $(jq -r '.again' <<<$r) == true ]] && { echo "$i -- back at stop $(jq -r .id <<<$r)"; break; }
+  echo "$i $(jq -r '.line // .' <<<$r)"
+done

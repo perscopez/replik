@@ -1,0 +1,14 @@
+#!/bin/zsh
+# tour <name> <light|dark> <WxH> <repo> <home|kino|oku|yt> [youtube id]   photographs the real screens (10–45 s) and makes one contact sheet; ends its lab itself
+KIT=${0:A:h}; RUN=${REPLIK_RUN:-/tmp/replik-lab}; [ -f $RUN/media/deutsch.mp4 ] || $KIT/media.sh; N=$1; k() { $KIT/k $N "$@"; }
+k start $2 $3 $4 >/dev/null || exit 1
+case $5 in
+  home) k seed >/dev/null; i=1; for v in bugun sahneler kelimeler kitaplik kesfet ayarlar; do k go "#$v" >/dev/null; sleep .3; k shot $i-$v >/dev/null; i=$((i+1)); done;;
+  oku) k seed >/dev/null; k open "pages/oku.html?id=yt%3Am9rk87XbqhY" >/dev/null; k open "pages/oku.html?id=web%3Atages" >/dev/null; k open pages/popup.html >/dev/null; sleep 1.2; k shot 1-oku-video 1 >/dev/null; k shot 2-oku-page 2 >/dev/null; k shot 3-popup 3 >/dev/null;;
+  kino) k open pages/kino.html >/dev/null; sleep .8; k shot 1-start >/dev/null; k files $RUN/media/deutsch.mp4 >/dev/null; k click 'document.querySelector(".kino-start button")'; sleep 2.5; k shot 2-loaded >/dev/null; sleep 9; k shot 3-running >/dev/null;;
+  yt) k open "https://www.youtube.com/watch?v=${6:-m9rk87XbqhY}" >/dev/null
+    for i in {1..90}; do r=$(T=5 k eval "const p=document.getElementById('movie_player'),no=[...document.querySelectorAll('button')].find(b=>/^(Reject all|Alle ablehnen|Tümünü reddet)\$/i.test(b.textContent.trim())); if(no){no.click();return 'cookies'} if(!p)return 'x'; if(p.classList.contains('ad-showing')){const b=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button'); if(b&&b.offsetParent){const r=b.getBoundingClientRect();return 'skip x='+Math.round(r.x+r.width/2)+'&y='+Math.round(r.y+r.height/2)} return 'ad'} return document.documentElement.hasAttribute('data-zeile')?'ready':'wait'" 2>/dev/null | tr -d '"'); case $r in ready) break;; skip*) k mouse "${r#skip }" >/dev/null;; esac; sleep .5; done; echo "youtube: $r"
+    k eval "const v=document.querySelector('video'); v.currentTime=62; return 1" >/dev/null; sleep 3; k eval "document.querySelector('video').pause(); return 1" >/dev/null; sleep .8; k shot 1-watch >/dev/null
+    k eval "const s=document.getElementById('zeile-stage')?.shadowRoot; const w=s&&[...s.querySelectorAll('.w,[data-i],span[role=button]')].map(e=>e.className+':'+e.textContent).slice(0,8); return {line:s?.textContent.slice(-160), w, panel:!!document.getElementById('zeile-panel'), meter:!!document.getElementById('zeile-meter'), chip:!!document.querySelector('[id^=zeile-titel-]')}";;
+esac
+k errors | tr -d '\n '; echo; k sheet ${COLS_:-3} ${TILE:-640}; k stop >/dev/null

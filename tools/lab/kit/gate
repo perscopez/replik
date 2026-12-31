@@ -1,0 +1,10 @@
+#!/bin/zsh
+# gate <name> <light|dark> <WxH> <repo or worktree> [parts: home pages kino]   opens every screen with demo data, runs check.js on each, prints findings, script errors and one contact sheet; ends its lab itself; LAB_='--offline' runs it without a network
+KIT=${0:A:h}; RUN=${REPLIK_RUN:-/tmp/replik-lab}; [ -f $RUN/media/deutsch.mp4 ] || $KIT/media.sh; N=$1; k() { $KIT/k $N "$@"; }; P=(${@:5}); [ $#P = 0 ] && P=(home pages kino)
+k start $2 $3 $4 ${=LAB_} >$RUN/start.txt || { cat $RUN/start.txt; exit 1; }; CH=$(cat $KIT/check.js)
+look() { r=$(T=20 k eval "$CH" ${2-0}); [[ $r == *ok* && ${#r} -lt 8 ]] && echo "$1 ok" || { echo "$1"; echo "$r" | jq -r 'to_entries[]|"   \(.key): \(.value|join("\n        "))"' 2>/dev/null || echo "   $r"; }; k shot $1 ${2-0} >/dev/null; }
+[[ " $P " == *" home "* || " $P " == *" pages "* ]] && k seed >/dev/null
+[[ " $P " == *" home "* ]] && { i=1; for v in bugun sahneler kelimeler kitaplik kesfet ayarlar; do k go "#$v" >/dev/null; sleep .4; look $i-$v; i=$((i+1)); done; }
+[[ " $P " == *" pages "* ]] && { t=$(k open "pages/oku.html?id=yt%3Am9rk87XbqhY"); k wait 'document.querySelector("p,article")' $t 6 >/dev/null; sleep .6; look 7-oku-video $t; t=$(k open "pages/oku.html?id=web%3Atages"); sleep .9; look 8-oku-page $t; t=$(k open pages/popup.html); sleep .9; look 9-popup $t; }
+[[ " $P " == *" kino "* ]] && { t=$(k open pages/kino.html); sleep .8; look a-kino-start $t; { k files $RUN/media/deutsch.mp4 $KIT/de.srt >/dev/null; k click 'document.querySelector(".kino-start button")' $t; sleep 3.5; look b-kino-film $t; }; }
+echo "errors: $(k errors | tr -d '\n ')"; k sheet ${COLS_:-4} ${TILE:-520}; k stop >/dev/null

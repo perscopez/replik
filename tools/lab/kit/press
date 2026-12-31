@@ -1,0 +1,10 @@
+#!/bin/zsh
+# press <name> <tab> <key>…   real key presses (enter esc up down left right home end space tab backtab del cmdk, or one letter); after each, where the focus is and which layers are open
+KIT=${0:A:h}; N=$1; T=$2; shift 2
+typeset -A K=(enter 'code=36&chars=%0D' esc 'code=53&chars=%1B' up 'code=126&chars=%EF%9C%80' down 'code=125&chars=%EF%9C%81' left 'code=123&chars=%EF%9C%82' right 'code=124&chars=%EF%9C%83' home 'code=115&chars=%EF%9C%A9' end 'code=119&chars=%EF%9C%AB' space 'code=49&chars=%20' tab 'code=48&chars=%09&mod=alt' backtab 'code=48&chars=%09&mod=alt%2Bshift' del 'code=51&chars=%7F' cmdk 'code=40&chars=k&mod=cmd' slash 'code=44&chars=/')
+where='await new Promise(r=>setTimeout(r,320)); let a=document.activeElement; while(a?.shadowRoot?.activeElement) a=a.shadowRoot.activeElement;
+const d = a && a!==document.body ? a.localName+(a.id?"#"+a.id:"")+[...a.classList].slice(0,2).map(c=>"."+c).join("")+" \""+(a.getAttribute("aria-label")||a.textContent||a.placeholder||"").replace(/\s+/g," ").trim().slice(0,50)+"\"" : "BODY";
+const all=[], walk=r=>{for(const e of r.querySelectorAll("*")){all.push(e); if(e.shadowRoot) walk(e.shadowRoot);}}; walk(document);
+const open=all.filter(e=>e.matches("dialog[open],[role=dialog],[role=menu],.card,.r-menu,.cmdk,.rset,.keys,.opts") && e.checkVisibility({visibilityProperty:true,opacityProperty:true}) && e.getBoundingClientRect().width).map(e=>e.localName+"."+String(e.className).split(" ")[0]);
+return d+(open.length?"   open: "+open.join(" "):"")'
+for key in "$@"; do $KIT/k $N key "${K[$key]:-code=0&chars=$key}" $T >/dev/null; print -r -- "$key → $($KIT/k $N eval "$where" $T)"; done

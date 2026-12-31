@@ -1,0 +1,36 @@
+#!/bin/zsh
+# k <name> <command> …   one silent lab with a name; every command stands alone (no shell state needed). Builds the lab itself; pictures and copies go to $REPLIK_RUN (/tmp/replik-lab)
+#   start <light|dark> <WxH> <repo or worktree> [lab options…]   silent copy + lab; prints the base address of the extension
+#   seed                      demo words, days, videos, library, quotes; leaves the dashboard open as tab 0
+#   open <pages/x.html|url>   new tab (prints its number)      go '#kelimeler' [tab]   dashboard view
+#   eval '<js body>' [tab]    async function body in the page, prints JSON       wait '<js expression>' [tab] [seconds]
+#   click '<js element>' [tab]    mouse 'x=10&y=20' [tab]    key '<body>' [tab]    files <path…>
+#   shot <file name> [tab]    picture into <run>/<name>/shots, prints the path      sheet <columns> <tile width>   one contact sheet of them
+#   size <WxH> [tab] · tabs · errors · native · raw <lab command> [body] · stop
+setopt null_glob; KIT=${0:A:h}; RUN=${REPLIK_RUN:-/tmp/replik-lab}; N=$1; C=$2; shift 2 2>/dev/null || { sed -n 2,10p $0; exit 1; }
+R=$RUN/$N; O=$R/shots; S=/tmp/rk-$N.sock; mkdir -p $O
+L() { curl -sS --max-time ${T:-60} --unix-socket $S "http://lab/$1" --data-binary "${2-}"; }
+case $C in
+  start) mode=$1; size=$2; repo=$3; shift 3; TOP=${KIT:h:h:h}
+    [ $RUN/lab -nt $TOP/tools/lab/main.swift ] && [ $RUN/lab -nt $TOP/app/Native.swift ] || swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos26.0" $TOP/tools/lab/main.swift $TOP/app/Native.swift -o $RUN/lab || exit 1
+    [ -S $S ] && { T=3 L quit >/dev/null 2>&1; sleep .3; rm -f $S; }; rm -f $O/*.png
+    ext=$($KIT/copy.sh $N $repo) || exit 1
+    nohup $RUN/lab --ext $ext --sock $S --size $size --native --$mode "$@" >$R/lab.txt 2>&1 </dev/null &!
+    for i in {1..100}; do [ -S $S ] && T=3 L info 2>/dev/null | grep -q '"loaded" : true' && break; sleep .1; done
+    b=$(T=5 L info 2>/dev/null | jq -r '.base // empty'); [ -n "$b" ] && echo $b || { echo "lab did not start:"; tail -5 $R/lab.txt; exit 1; };;
+  seed) L open pages/home.html >/dev/null; sleep .6; n=$(L tabs | jq length); L "eval?t=$((n-1))" "$(cat $KIT/seed.js)"; echo
+    L "close?t=$((n-1))" >/dev/null; L open pages/home.html >/dev/null; sleep .7;;
+  open) b=$(T=5 L info | jq -r .base); [[ $1 == *://* ]] && u=$1 || u=$b$1; L open "$u" >/dev/null; L tabs | jq 'length-1';;
+  go) L "eval?t=${2-0}" "location.hash=${(qqq)1}; await new Promise(r=>setTimeout(r,450)); return location.hash";;
+  eval) L "eval?t=${2-0}" "$1"; echo;;
+  wait) for i in {1..$(( ${3-20} * 4 ))}; do r=$(T=5 L "eval?t=${2-0}" "return !!($1)" 2>/dev/null); [[ $r == (true|1) ]] && { echo ok; exit 0; }; sleep .25; done; echo "timeout: $1"; exit 1;;
+  click) xy=$(L "eval?t=${2-0}" "const e=$1; if(!e) return null; e.scrollIntoView({block:'nearest'}); await new Promise(r=>setTimeout(r,60)); const r=e.getBoundingClientRect(); return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]" | jq -r 'if type=="array" then "x=\(.[0])&y=\(.[1])" else empty end' 2>/dev/null)
+    [ -n "$xy" ] && L "mouse?t=${2-0}&$xy" >/dev/null || { echo "no target: $1"; exit 1; };;
+  mouse) L "mouse?t=${2-0}&$1";; key) L "key?t=${2-0}&$1";; size) L "size?t=${2-0}" "$1";;
+  files) L files "${(F)@}";;
+  shot) L "shot?t=${2-0}" "$O/$1.png" >/dev/null; echo "$O/$1.png";;
+  sheet) f=($O/*.png); n=${#f}; r=$(( (n + $1 - 1) / $1 )); ffmpeg -loglevel error -y -pattern_type glob -i "$O/*.png" -vf "scale=$2:-2:flags=lanczos,tile=${1}x${r}:padding=10:margin=6:color=0x808080" -frames:v 1 "$R/sheet.png" && echo "$R/sheet.png";;
+  tabs|errors|native|info) L $C;; raw) c=$1; shift; L "$c" "$*";;
+  stop) T=3 L quit >/dev/null 2>&1; rm -f $S; echo stopped;;
+  *) sed -n 2,10p $0; exit 1;;
+esac

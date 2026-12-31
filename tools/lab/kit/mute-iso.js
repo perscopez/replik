@@ -1,0 +1,3 @@
+/* TEST COPY ONLY: the video stays silent (mute.js in the page's world), the extension's own world sees it as the page means it: audible, so that its listening clock runs, unless the page itself declares it muted (data-sound: a stand-in film that counts as audible). */
+(() => { const p = HTMLMediaElement.prototype, m = Object.getOwnPropertyDescriptor(p, 'muted'); let want = new WeakMap();
+  Object.defineProperty(p, 'muted', { configurable: true, get() { return want.has(this) ? want.get(this) : this.defaultMuted && !this.hasAttribute('data-sound'); }, set(v) { want.set(this, !!v); m.set.call(this, true); } }); })();
