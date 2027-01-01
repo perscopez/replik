@@ -5,7 +5,7 @@
   'use strict';
   const RATE = 16000;
   const SAY = {                                                                     // %: the language of the sound
-    app: 'Replik uygulamasına ulaşılamadı. Uygulamayı bir kez açıp yeniden dene.',
+    app: Z.isChrome ? 'Bu özellik için macOS’ta Replik’in Chrome bağlantısı gerekli.' : 'Replik uygulamasına ulaşılamadı. Uygulamayı bir kez açıp yeniden dene.',
     unsupported: 'Bu cihaz % konuşmayı yazıya dökemiyor. Bunun yerine bir altyazı dosyası (.srt ya da .vtt) ekleyebilirsin.',
     offline: '% ses modeli henüz bu cihazda değil. Bir kez internete bağlanınca iner, sonra hep internetsiz çalışır.',
     model: '% ses modeli hazırlanamadı. Biraz sonra yeniden dene.',
@@ -39,16 +39,22 @@
    */
   Z.cast = async function () {
     const [n, speaks] = await Promise.all([Z.send('native').catch(() => null), voice()]), nat = n || {}, app = !!nat.translate, t = nat.translate || {}, gone = ['off', SAY.app];
-    const row = (id, name, does, [state, note = '']) => ({ id, name, does, state, note }), hears = nat.hear || {};
-    const pack = (s, langs, instead) => !app ? gone : s === 'installed' ? ['ready'] : s === 'supported' ? ['fetch', `${PACKS()} ${langs} indir. ${instead}`] : ['off', instead];
+    const chrome = nat.provider === 'chrome', hears = nat.hear || {};
+    const pairs = { tr: ['de', 'tr'], de_en: ['de', 'en'], de_fr: ['de', 'fr'], en: ['en', 'de'] };
+    const row = (id, name, does, [state, note = '']) => {
+      const r = { id, name, does, state, note };
+      if (chrome && pairs[id] && state === 'fetch') r.download = pairs[id];
+      return r;
+    };
+    const pack = (s, langs, instead) => !app ? gone : s === 'installed' ? ['ready'] : s === 'supported' ? ['fetch', chrome ? 'Chrome’un çeviri paketini bir kez indir.' : `${PACKS()} ${langs} indir. ${instead}`] : ['off', instead];
     return [
       row('dict', 'Sözlük ve dilbilgisi', 'Anlam, artikel, çekim ve cümle yapısını açıklar.', ['ready']),
-      row('ear', 'Almanca konuşma tanıma', 'Altyazısız film ve ses kayıtlarını yazıya döker.', !app ? gone : {
+      row('ear', 'Almanca konuşma tanıma', 'Altyazısız film ve ses kayıtlarını yazıya döker.', !app || chrome ? gone : {
         installed: ['ready'], here: ['near', 'Model cihazda; ilk dinlemede devreye girer.'],
         supported: ['fetch', 'Almanca ses modeli bir kez internetle iner. O zamana kadar altyazı dosyası ekleyebilirsin.'],
         downloading: ['loading', 'Almanca ses modeli iniyor.']
       }[hears.de] || ['off', 'Bu cihaz konuşmayı yazıya dökemiyor; altyazı dosyası ekleyebilirsin.']),
-      row('ear2', 'İngilizce konuşma tanıma', 'İngilizce sesli filmi yazıya döker; ardından Almancaya çevrilir.', !app ? gone : {
+      row('ear2', 'İngilizce konuşma tanıma', 'İngilizce sesli filmi yazıya döker; ardından Almancaya çevrilir.', !app || chrome ? gone : {
         installed: ['ready'], here: ['near', 'Model cihazda; ilk dinlemede devreye girer.'],
         supported: ['fetch', 'İngilizce ses modeli bir kez internetle iner. O zamana kadar Almanca altyazı dosyası ekleyebilirsin.'],
         downloading: ['loading', 'İngilizce ses modeli iniyor.']
@@ -57,11 +63,11 @@
       row('de_en', 'Almanca → İngilizce çeviri', 'Çeviri dili İngilizce seçildiğinde satırları İngilizceye çevirir.', pack(t.de_en, 'Almanca ve İngilizceyi', 'Çeviri dili İngilizce seçilmediyse gerekmez.')),
       row('de_fr', 'Almanca → Fransızca çeviri', 'Çeviri dili Fransızca seçildiğinde satırları Fransızcaya çevirir.', pack(t.de_fr, 'Almanca ve Fransızcayı', 'Çeviri dili Fransızca seçilmediyse gerekmez.')),
       row('en', 'İngilizce → Almanca çeviri', 'Yalnız İngilizce altyazısı olan videoya Almanca satır ekler.', pack(t.en, 'İngilizceyi', 'O zamana kadar yalnız Almanca altyazılı videolar açılır.')),
-      row('mend', 'Altyazı noktalama (Apple Intelligence)', 'Noktasız otomatik altyazıya noktalama koyar ve bağlamdaki anlamı seçer.', !app ? gone : {
+      row('mend', 'Altyazı noktalama (Apple Intelligence)', 'Noktasız otomatik altyazıya noktalama koyar ve bağlamdaki anlamı seçer.', !app || chrome ? gone : {
         available: ['ready'], modelNotReady: ['loading', 'Apple Intelligence modeli hazırlanıyor. O zamana kadar kurallar çalışır.'],
         appleIntelligenceNotEnabled: ['fetch', 'Ayarlar’dan Apple Intelligence’ı aç. O zamana kadar kurallar çalışır.']
       }[nat.mend] || ['off', 'Apple Intelligence bu cihazda yok; onun yerine kurallar ve sözlük çalışır.']),
-      row('voice', 'Almanca sesli okuma', 'Kelimeleri ve cümleleri Almanca seslendirir.', speaks ? ['ready'] : ['fetch', 'Cihazda Almanca ses yok. Sistem ayarlarındaki Seslendirilen İçerik bölümünden bir Almanca ses indir.'])
+      row('voice', 'Almanca sesli okuma', 'Kelimeleri ve cümleleri Almanca seslendirir.', speaks ? ['ready'] : ['fetch', Z.device === 'PC' ? 'Sistem ayarlarından Almanca ses ekleyebilirsin.' : 'Cihazda Almanca ses yok. Sistem ayarlarındaki Seslendirilen İçerik bölümünden bir Almanca ses indir.'])
     ];
   };
 
@@ -75,7 +81,7 @@
       if (state === 'unsupported' || state === 'app' && n > 1) throw fail(state, lang);
       if (state === 'supported' && !online()) throw fail('offline', lang);
       if (state === 'supported' && n > 7 || state === 'here' && n > 4) throw fail('model', lang);
-      say(state === 'downloading' && !online() ? `${name} ses modeli iniyor; internet gelince sürer.` : state === 'app' ? 'Replik uygulaması uyanıyor…' : state === 'here' ? `${name} ses modeli devreye alınıyor…` : `${name} ses modeli iniyor. Bu yalnız bir kez gerekir.`);
+      say(state === 'downloading' && !online() ? `${name} ses modeli iniyor; internet gelince sürer.` : state === 'app' ? Z.isChrome ? 'Replik bağlantısı denetleniyor…' : 'Replik uygulaması uyanıyor…' : state === 'here' ? `${name} ses modeli devreye alınıyor…` : `${name} ses modeli iniyor. Bu yalnız bir kez gerekir.`);
       await rest(state === 'app' ? 1500 : 4000, signal);
     }
   }

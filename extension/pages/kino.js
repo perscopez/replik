@@ -501,7 +501,7 @@
   }
   function refreshPickHint() {
     const row = recentRows.find(r => r.id === wanted);
-    const label = wanted ? 'Safari dosyayı saklayamaz. ' + (row ? '“' + row.title + '” dosyasını' : 'Film dosyasını') + ' yeniden seç.' :
+    const label = wanted ? Z.browserName + ' dosyayı saklayamaz. ' + (row ? '“' + row.title + '” dosyasını' : 'Film dosyasını') + ' yeniden seç.' :
       queuedSubs.length ? 'Altyazı hazır. Kullanmak için filmi seç.' : '';
     startHint.replaceChildren(label, ...(wanted ? [' ', btn('Başka film seç', pickNew, 'act.bare')] : []));
     show(startHint, !m && !!label);
@@ -750,10 +750,10 @@
   function failed(s, e) {
     if (!alive(s)) return;
     const note = e?.why === 'codec' ? (e.codec ? e.codec + ' kodlayıcısını' : 'Bu görüntü veya ses kodlayıcısını') +
-      ' Safari oynatamıyor. H.264 görüntü ve AAC ses içeren bir MP4 dene.' :
+      ' ' + Z.browserName + ' oynatamıyor. H.264 görüntü ve AAC ses içeren bir MP4 dene.' :
       e?.why === 'broken' ? 'Dosya eksik veya bozuk. Tam kopyasını yeniden seç.' :
       e?.name === 'QuotaExceededError' || e?.why === 'quota' ? 'Video arabelleğinde yer kalmadı. Filmi yeniden açmayı dene.' :
-      e?.why === 'slow' ? 'Safari dosyayı zamanında açamadı. Dosyanın tamamının bu cihazda olduğunu kontrol et.' : FORMATS;
+      e?.why === 'slow' ? Z.browserName + ' dosyayı zamanında açamadı. Dosyanın tamamının bu cihazda olduğunu kontrol et.' : FORMATS;
     showStart(); message(note);
   }
   async function openFilm(item) {

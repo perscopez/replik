@@ -606,7 +606,7 @@
     const n = voice.list.length;
     voice.rem = new Array(n + 1); voice.rem[n] = 0;
     for (let k = n - 1; k >= 0; k--) voice.rem[k] = voice.rem[k + 1] + ((voice.list[k].t.match(/\p{L}+/gu) || []).length || 1);
-    if (!german()) { voice.note = Z.device === 'Mac' ? 'Bu Mac’te Almanca ses yok. Sistem Ayarları › Erişilebilirlik › Seslendirilen İçerik’ten indirebilirsin.' : 'Almanca ses yok. Ayarlar’ın Erişilebilirlik bölümünden indirebilirsin.'; return bar(); }
+    if (!german()) { voice.note = Z.device === 'PC' ? 'Cihazında Almanca ses yok. Sistem ayarlarından Almanca ses ekleyebilirsin.' : Z.device === 'Mac' ? 'Bu Mac’te Almanca ses yok. Sistem Ayarları › Erişilebilirlik › Seslendirilen İçerik’ten indirebilirsin.' : 'Almanca ses yok. Ayarlar’ın Erişilebilirlik bölümünden indirebilirsin.'; return bar(); }
     const from = voice.from && voice.list.indexOf(voice.from), first = voice.list.findIndex(s => { const r = range(s, 0, s.t.length); return r && r.getBoundingClientRect().bottom > 40; });
     say(from != null && from >= 0 && inView(voice.from) ? from : Math.max(0, first));
   }
@@ -740,7 +740,7 @@
     const showHint = why => {
       if (box !== me || trText || tr.querySelector('.hint')) return;
       const msg = why === 'supported'
-        ? `Almanca–${toName} dil paketi indirilmedi; Replik uygulamasından veya Ayarlar › Çeviri ve çevrimdışı bölümünden indirebilirsin.`
+        ? Z.isChrome ? `Almanca–${toName} dil paketini Replik › Ayarlar › Çeviri ve çevrimdışı bölümünden kontrol et.` : `Almanca–${toName} dil paketi indirilmedi; Replik uygulamasından veya Ayarlar › Çeviri ve çevrimdışı bölümünden indirebilirsin.`
         : 'Cihazda çeviri kapalı; aşağıdaki kelimelere tıklayabilirsin.';
       tr.replaceChildren(h('p.hint', null, msg));
       put();

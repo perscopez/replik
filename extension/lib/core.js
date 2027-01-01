@@ -4,8 +4,14 @@
    Z.send rejects with kind gone (reload), slow (deadline; a write may still finish), or failed (or a specific server error). */
 (function (Z) {
   'use strict';
+  // Each isolated world (including dynamically injected frames) has its own globals.
+  if (globalThis.chrome?.runtime) globalThis.browser ||= globalThis.chrome;
   if (Z.send) return;
+  Z.isChrome = !!globalThis.browser?.runtime?.getURL?.('')?.startsWith('chrome-extension://');
+  Z.browserName = Z.isChrome ? 'Chrome' : 'Safari';
   globalThis.Replik = Z;
+
+  Z.packHint = lang => `${lang} → Almanca çevirisini Replik › Ayarlar › Çeviri ve çevrimdışı bölümünden kontrol et.`;
 
   Z.POS = { n: 'isim', v: 'fiil', a: 'sıfat', d: 'zarf', e: 'özel ad', p: 'zamir', t: 'belirteç', r: 'edat', c: 'bağlaç', q: 'edatçık', u: 'sayı', i: 'ünlem', h: 'kalıp', b: 'kısaltma', k: 'birleşik biçim' };
   Z.ARTICLE = { m: 'der', f: 'die', n: 'das' };
@@ -182,7 +188,7 @@
     if (el.dataset) el.dataset.theme = theme === 'light' || theme === 'dark' ? theme : 'auto';
   };
 
-  /** Tiny DOM builder: never uses innerHTML (YouTube enforces Trusted Types). */
+  /** Tiny DOM builder: creates nodes directly (YouTube enforces Trusted Types). */
   Z.h = function (tag, props, ...kids) {
     const [name, ...cls] = tag.split('.');
     const el = document.createElement(name || 'div');
@@ -283,7 +289,8 @@
   /** the device, for the few texts that name it; an iPad says it is a Macintosh, but one that takes several fingers */
   const nav = globalThis.navigator || {}, ua = nav.userAgent || '';
   Z.device = /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) || /Macintosh/.test(ua) && nav.maxTouchPoints > 1 ? 'iPad' : 'Mac';
-  Z.here = { iPhone: 'bu iPhone’da', iPad: 'bu iPad’de', Mac: 'bu Mac’te' }[Z.device];
+  if (Z.isChrome && !/Mac/.test(nav.platform || ua)) Z.device = 'PC';
+  Z.here = { PC: 'bu cihazda', iPhone: 'bu iPhone’da', iPad: 'bu iPad’de', Mac: 'bu Mac’te' }[Z.device];
 
   /** What the popup and the background can ask of a page: youtube/app.js and reader/reader.js enter their functions here. */
   Z.ops ||= {};
@@ -294,7 +301,7 @@
     const all = op === 'state' || op === 'open' || op === 'close' || op === 'panel';
     const res = await browser.scripting.executeScript({
       target: { tabId: tab, ...(all ? { allFrames: true } : {}) }, injectImmediately: true, args: [browser.runtime.getURL(''), op, arg],
-      func: (home, op, arg) => browser.runtime.getURL('') === home && globalThis.Zeile?.ops?.[op]?.(arg) || null
+      func: (home, op, arg) => (globalThis.browser ||= globalThis.chrome).runtime.getURL('') === home && globalThis.Zeile?.ops?.[op]?.(arg) || null
     });
     if (!all || res.length <= 1) return res[0] && res[0].result || null;
     const vals = res.map(r => r && r.result).filter(Boolean);

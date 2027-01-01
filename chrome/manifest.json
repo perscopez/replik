@@ -1,0 +1,125 @@
+{
+  "manifest_version": 3,
+  "name": "Replik",
+  "version": "4.0.0",
+  "description": "Videolarda, filmlerde ve web sayfalarında Almanca kelimelere tıkla; anlamını, artikelini ve cümlesini gör, Wortgarten’a kaydet.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png",
+    "256": "icons/icon-256.png",
+    "512": "icons/icon-512.png"
+  },
+  "action": {
+    "default_title": "Replik",
+    "default_popup": "pages/popup.html",
+    "default_icon": {
+      "16": "icons/bar-16.png",
+      "19": "icons/bar-19.png",
+      "32": "icons/bar-32.png",
+      "38": "icons/bar-38.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "options_ui": {
+    "page": "pages/home.html#ayarlar",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "activeTab",
+    "contextMenus",
+    "alarms",
+    "nativeMessaging",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "youtube/bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "lib/core.js",
+        "lib/captions.js",
+        "lib/tongue.js",
+        "lib/sinn.js",
+        "ui/style.js",
+        "ui/parts.js",
+        "ui/card.js",
+        "youtube/phone.js",
+        "youtube/panel.js",
+        "youtube/app.js"
+      ],
+      "run_at": "document_start",
+      "css": [
+        "youtube/page.css"
+      ],
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "lib/core.js",
+        "youtube/titel.js"
+      ],
+      "run_at": "document_end",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "exclude_matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "lib/core.js",
+        "youtube/probe.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+X"
+      },
+      "description": "Replik penceresini aç"
+    },
+    "read-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+Z"
+      },
+      "description": "Bu sayfayı Replik ile oku"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwsrYQxkGdpiwbYtC5NpR4Z5ssW00aspaTYEPJ7/GTFSI35lYfUaNgj3lrI2yvRvNH7oQnz4RdEYeYP8fsoBoi7QiQbXIe25PxZDzvdntkHBSWaq6keLxRFKqGVdU1ZwFaAgh9/Vuq+fIbgIJZa2zolLufa1D98rQiwjOWPs+W5dHK7TE3T3cidqxdB+pN95e83gYQbJ2Q70oxkmkVOEu5fanGUnx+4y320PrYTxP83acT4b3CszW5SSTQmmUJn5OnVIDI+60QP/SuNrTbcbYv16hcwOUEhzHF71cTCSMpj52x2TcV7hSAUwmOYG2ScOEl3HgwWFGN4hAC6QPeAU55wIDAQAB",
+  "minimum_chrome_version": "123"
+}

@@ -1506,7 +1506,7 @@
       tr.className = 'tr' + (mode === 'blur' ? ' blur' : list || due ? ' gl' : '');
       if (list && u) tr.replaceChildren(...glosses(V.shown)); else tr.textContent = tx;
       tr.hidden = !u || mode === 'hide' || !list && !tx && !due;
-      tr.title = !list && V && autoTr(V, V.shown) ? 'Otomatik çeviri (Apple, cihazın içinde)' : '';
+      tr.title = !list && V && autoTr(V, V.shown) ? Z.isChrome ? 'Otomatik çeviri (cihazda)' : 'Otomatik çeviri (Apple, cihazın içinde)' : '';
       const b = dock && optsEl.hidden ? Math.min(230, box.offsetHeight) : 0;
       if (b > high) box.style.setProperty('--keep', (high = b) + 'px');
       fit();

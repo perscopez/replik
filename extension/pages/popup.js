@@ -102,8 +102,8 @@
   }
 
   /* ---------- active tab probe & controls ---------- */
-  const isSafariOwnUrl = u => /^(?:about|favorites|safari-resource|safari-extension|topsites|bookmarks|history|reading-list):/i.test(u);
-  const isSafariStartTab = t => !t || t.id == null || isSafariOwnUrl(t.url || '') || (!t.url && /^(?:Start Page|Başlangıç Sayfası|Favorites|Favoriler|Yeni Sekme|New Tab)$/i.test((t.title || '').trim()));
+  const isBrowserOwnUrl = u => /^(?:chrome|chrome-extension|chrome-search|about|favorites|safari-resource|safari-extension|topsites|bookmarks|history|reading-list):/i.test(u);
+  const isBrowserStartTab = t => !t || t.id == null || isBrowserOwnUrl(t.url || '') || (!t.url && /^(?:Start Page|Başlangıç Sayfası|Favorites|Favoriler|Yeni Sekme|New Tab)$/i.test((t.title || '').trim()));
   const cleanTitle = s => String(s || '').replace(/\s*[-·|]\s*(?:YouTube|Replik)\s*$/i, '').trim();
   const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
   const covLabel = cov => `%${Math.floor(100 * cov)} tanıdık`;
@@ -115,11 +115,11 @@
     const url = tab.url || '';
     if (url.startsWith(extBase)) {
       if (url.includes('/pages/kino.html') && browser.scripting) {
-        here = await Z.tell(tab.id, 'state').catch(() => null);
+        here = await say('state');
       }
       return;
     }
-    if (isSafariStartTab(tab)) return;
+    if (isBrowserStartTab(tab)) return;
     if (!browser.scripting) return;
     try {
       const res = await browser.scripting.executeScript({
@@ -127,7 +127,7 @@
         injectImmediately: true,
         args: [extBase],
         func: base => {
-          const own = browser.runtime.getURL('') === base;
+          const own = (globalThis.browser ||= globalThis.chrome).runtime.getURL('') === base;
           const st = own && globalThis.Zeile?.ops?.state?.() || null;
           return { top: window === window.top, href: location.href, title: document.title, st };
         }
@@ -142,13 +142,21 @@
       here = states.find(v => 'status' in v && v.id) || states.find(v => v.reader) || states.find(v => 'status' in v) || states[0] || null;
     } catch (e) {
       const msg = String(e && e.message || e);
-      if (/^https?:/i.test(url) || (tab.title && !isSafariStartTab(tab)) || /permission|host|not allowed|izin/i.test(msg)) {
+      if (/^https?:/i.test(url) || (tab.title && !isBrowserStartTab(tab)) || /permission|host|not allowed|izin/i.test(msg)) {
         permDenied = true;
       }
     }
   }
 
-  const say = (op, arg) => tab && tab.id != null ? Z.tell(tab.id, op, arg).catch(() => null) : Promise.resolve(null);
+  async function say(op, arg) {
+    if (tab?.id == null) return null;
+    // Chrome disallows scripting.executeScript on our own extension pages.
+    if (Z.isChrome && tab.url?.startsWith(extBase + 'pages/kino.html')) {
+      const [film] = browser.extension.getViews({ tabId: tab.id });
+      return film?.Zeile?.ops?.[op]?.(arg) || null;
+    }
+    return Z.tell(tab.id, op, arg).catch(() => null);
+  }
   const again = async op => {
     here = await say(op);
     draw();
@@ -194,7 +202,7 @@
     const r = await Z.send('attachTab', { tabId: tab && tab.id }).catch(e => { fail(e); return null; });
     if (!r) return;
     if (r.error) { permDenied = true; draw(); return; }
-    if (r.iframeHost) return fail(new Error(`Video gömülü oynatıcıda (${r.iframeHost}). Safari › Ayarlar › Genişletmeler › Replik › Web Siteleri içinde diğer sitelere izin verip sayfayı yenile.`));
+    if (r.iframeHost) return fail(new Error(`Video gömülü oynatıcıda (${r.iframeHost}). ${Z.isChrome ? 'Chrome › Uzantılar › Replik › Site erişimi bölümünde' : 'Safari › Ayarlar › Genişletmeler › Replik › Web Siteleri içinde'} diğer sitelere izin verip sayfayı yenile.`));
     if (r.none) return fail(new Error('Bu sekmede oynatıcı bulunamadı. Önce videoyu başlatıp yeniden dene.'));
     await probeTab();
     draw();
@@ -238,7 +246,9 @@
 
     // 1. Page without permission. This window already hangs from Replik's button, so the way out leads through Safari's settings.
     if (permDenied) {
-      const steps = matchMedia('(hover: none)').matches
+      const steps = Z.isChrome
+        ? ['Chrome › Uzantılar › Uzantıları yönet › Replik › Ayrıntılar’ı aç.', 'Site erişiminde bu siteye izin ver.']
+        : matchMedia('(hover: none)').matches
         ? ['Ayarlar › Uygulamalar › Safari › Genişletmeler › Replik’i aç.', 'Bu site için “İzin Ver”i seç.']
         : ['Safari › Ayarlar › Web Siteleri › Replik’i aç.', 'Bu sitenin yanında “İzin Ver”i seç.'];
       return block({
@@ -334,7 +344,7 @@
           on: false,
           title: vTitle,
           desc: here.needLang
-            ? `Sistem Ayarları › Çeviri Dilleri bölümünden “${here.needLang}” dilini indirirsen cihazda Almancaya çevrilir.`
+            ? Z.isChrome ? Z.packHint(here.needLang) : `Sistem Ayarları › Çeviri Dilleri bölümünden “${here.needLang}” dilini indirirsen cihazda Almancaya çevrilir.`
             : isWeb
               ? 'Replik panelinden çevrimiçi altyazı arayabilir veya .srt/.vtt dosyası seçebilirsin.'
               : 'Bu videoda Almanca altyazı bulunamadı.',
@@ -389,9 +399,9 @@
     // 4. Safari's own pages (Start Page, Favorites, about:, etc.)
     if (!url || !/^https?:/i.test(url)) {
       return block({
-        kind: 'Safari sayfası',
+        kind: Z.browserName + ' sayfası',
         on: false,
-        title: 'Safari’nin kendi sayfalarında çalışmaz',
+        title: Z.isChrome ? 'Chrome’un kendi sayfalarında çalışmaz' : 'Safari’nin kendi sayfalarında çalışmaz',
         desc: 'Almanca bir video ya da sayfa açınca ayarları burada çıkar. Kendi filminle de başlayabilirsin.',
         acts: [
           act('.main.small', 'Kendi filmini aç', openKino),

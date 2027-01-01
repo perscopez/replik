@@ -285,7 +285,30 @@
         }
         const [cls, word] = MARKS[x.state] || MARKS.off;
         seat.dot.className = 'sdot ' + cls; seat.state.textContent = word;
-        seat.note.textContent = x.note; seat.note.hidden = !x.note;
+        if (!seat.busy) {
+          seat.note.textContent = x.note; seat.note.hidden = !x.note;
+        }
+        if (x.download && !seat.download) {
+          // The first Chrome language-pack download requires a click in a visible document.
+          const [sourceLanguage, targetLanguage] = x.download;
+          seat.download = btn('Dil paketini indir', async () => {
+            seat.busy = seat.download.disabled = true;
+            seat.note.textContent = 'Çeviri paketi indiriliyor…';
+            try {
+              const session = await globalThis.Translator.create({ sourceLanguage, targetLanguage });
+              session.destroy();
+              seat.busy = false;
+              if (live) await checkCast();
+            } catch {
+              seat.note.textContent = 'Paket indirilemedi. Bağlantını kontrol edip yeniden dene.';
+            } finally {
+              seat.busy = false;
+              seat.download.disabled = false;
+            }
+          });
+          seat.note.after(seat.download);
+        }
+        if (seat.download) seat.download.hidden = !x.download;
       }
       fetchable = cast.some(x => x.state === 'fetch' && (x.id === 'ear' || x.id === 'ear2'));
       prep.hidden = !fetchable;

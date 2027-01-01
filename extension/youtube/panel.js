@@ -258,11 +258,11 @@
       if (V.status === 'none') {
         if (Z.kino) {                                                                             // the cinema page says itself what is missing; only the device language is ours to explain
           const lang = V.needLang && language(V.needLang);
-          return view.replaceChildren(h('div.note', null, h('p', null, lang ? `Bu filmin altyazısı ${lang}. Sistem Ayarları › Çeviri Dilleri’nden ${lang} indirirsen cihazda Almancaya çevrilir.` : 'Altyazı hazır olunca filmin metni burada görünür.')));
+          return view.replaceChildren(h('div.note', null, h('p', null, lang ? Z.isChrome ? Z.packHint(lang) : `Bu filmin altyazısı ${lang}. Sistem Ayarları › Çeviri Dilleri’nden ${lang} indirirsen cihazda Almancaya çevrilir.` : 'Altyazı hazır olunca filmin metni burada görünür.')));
         }
         if (V.kind === 'episode' && app.episode) return view.replaceChildren(episode(V.show), h('div.note', null, makeSearchBox(''), h('div.acts', null, makeUploadBtn())));
         const off = navigator.onLine === false;                                                   // searching needs the internet, an own file does not
-        const hint = (V.needLang ? `Bu videonun altyazısı ${language(V.needLang)}. Sistem Ayarları › Çeviri Dilleri’nden ${language(V.needLang)} indirirsen cihazda Almancaya çevrilir.`
+        const hint = (V.needLang ? Z.isChrome ? Z.packHint(language(V.needLang)) : `Bu videonun altyazısı ${language(V.needLang)}. Sistem Ayarları › Çeviri Dilleri’nden ${language(V.needLang)} indirirsen cihazda Almancaya çevrilir.`
           : off ? 'İnternet yok, çevrimiçi altyazı aranamıyor. Kendi altyazı dosyanı yükleyebilirsin.'
           : V.kind === 'noMatch' ? 'Bu aramada Almanca altyazı bulunmadı. Başlığı değiştirebilir ya da kendi dosyanı yükleyebilirsin.'
           : app.searchSubs ? 'Videonun Almanca altyazısı yok. Çevrimiçi arayabilir ya da kendi dosyanı yükleyebilirsin.'
