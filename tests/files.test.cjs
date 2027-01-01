@@ -9,6 +9,8 @@ const BAD = /analy[sz]|statisti|metric|telemetr|track|count(er)?\b|beacon|pixel|
 test('no file sounds like something a content blocker stops', () => {
   assert.ok(files.length > 20);
   assert.deepEqual(files.filter(f => BAD.test(f)), []);
+  const chrome = fs.readdirSync(path.join(EXT, '../chrome')).filter(f => /\.(js|html|json)$/.test(f));
+  assert.deepEqual(chrome.filter(f => BAD.test(f)), []);
   assert.ok(BAD.test('lib/analyse.js') && BAD.test('ui/ad.js') && !BAD.test('pages/words.js'));
 });
 

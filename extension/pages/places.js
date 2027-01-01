@@ -87,7 +87,9 @@
         Z.icon('external', 14))),
     h('p.k-note', null, note));
 
-    const readGuide = Z.device === 'Mac'
+    const readGuide = Z.device === 'PC'
+      ? 'Almanca bir sayfada Alt+Shift+Z tuşlarına bas ya da Replik düğmesinden “Sayfayı oku”yu seç.'
+      : Z.device === 'Mac'
       ? 'Herhangi bir Almanca sayfa açıkken ⌥⇧Z tuşlarına bas ya da araç çubuğundaki Replik düğmesinden “Sayfayı oku”yu seç.'
       : 'Herhangi bir Almanca sayfa açıkken adres çubuğundaki sayfa menüsünden Replik’i açıp “Sayfayı oku”ya dokun.';
 

@@ -135,7 +135,7 @@
     ['ytd-watch-metadata #description', 'ytm-slim-video-metadata-renderer .slim-video-metadata-header', 'ytm-slim-video-metadata-renderer', 'ytm-structured-description-content-renderer ytm-expandable-video-description-body-renderer', 'ytm-expandable-video-description-body-renderer #description'],
   ];
   const whyText = {
-    app: 'Çeviri için Replik uygulaması gerekli.',
+    app: Z.isChrome ? 'Cihazda çeviri kullanılamıyor.' : 'Çeviri için Replik uygulaması gerekli.',
     supported: 'Çeviri için cihazda dil paketini indir.',
     unsupported: 'Bu dil cihazda çevrilemiyor.',
     failed: 'Cihaz şu anda çeviremiyor.',

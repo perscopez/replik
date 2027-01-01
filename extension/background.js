@@ -4,7 +4,7 @@
   /* Content blockers in Safari also decide about the files of extensions (EasyPrivacy blocks every "/analyse.js"): then say which part is missing. */
   const gone = Object.entries({ core: 'send', captions: 'units', media: 'parseMedia', dict: 'openDict', bund: 'bind', satz: 'analyse', grammar: 'usedPattern', sinn: 'fit', heil: 'heal', store: 'openStore', export: 'toCSV', wortgarten: 'openWortgarten' }).filter(([, f]) => typeof Z[f] !== 'function').map(([file]) => file + '.js');
   if (gone.length) {
-    const error = `Safari’deki bir içerik engelleyici Replik’in bir parçasını durdurdu (${gone.join(', ')}). Engelleyiciyi kapatıp yeniden dene.`;
+    const error = `${Z.browserName || 'Safari'}’deki bir içerik engelleyici Replik’in bir parçasını durdurdu (${gone.join(', ')}). Engelleyiciyi kapatıp yeniden dene.`;
     browser.runtime.onMessage.addListener((m, sender, reply) => { if (m && m.op) reply({ error, kind: 'blocked' }); return false; });
     return;
   }
@@ -219,7 +219,7 @@
   const tell = async msg => {
     let t;
     const limit = ['translate', 'hear'].includes(msg.op) ? 120000 : msg.op === 'prepare' ? 75000 : 14000;
-    try { return await Promise.race([browser.runtime.sendNativeMessage('zeile', msg), new Promise(ok => { t = setTimeout(ok, limit, { ok: false, error: 'failed' }); })]); }
+    try { return await Promise.race([Z.sendDevice ? Z.sendDevice(msg) : browser.runtime.sendNativeMessage('zeile', msg), new Promise(ok => { t = setTimeout(ok, limit, { ok: false, error: 'failed' }); })]); }
     finally { clearTimeout(t); }
   };
   async function callNative(msg) {
@@ -250,9 +250,9 @@
     const run = x => browser.scripting.executeScript({ target: { tabId: tab.id }, ...x });
     let old = false;
     try {
-      [{ result: old }] = await run({ func: u => browser.runtime.getURL('') !== u, args: [url('')] });
+      [{ result: old }] = await run({ func: u => (globalThis.browser ||= globalThis.chrome).runtime.getURL('') !== u, args: [url('')] });
       if (!old) await run({ files: READER });
-    } catch (e) { console.warn('Replik', e); throw new Error('Safari bu sayfada eklentilere izin vermiyor.'); }
+    } catch (e) { console.warn('Replik', e); throw new Error(`${Z.browserName} bu sayfada eklentilere izin vermiyor.`); }
     // a page that was open while Replik was replaced keeps the dead copy until it is loaded again
     if (old) return void run({ func: () => { if (confirm('Replik güncellendi. Sayfa yenilensin mi?')) location.reload(); } }).catch(() => {});
     await Z.tell(tab.id, op, text);
@@ -312,7 +312,7 @@
             return { area: best, count: vids.length, known, top: window === window.top, iframeHost };
           }
         });
-      } catch { return { ok: false, error: 'Safari bu sayfada eklentilere izin vermiyor.' }; }
+      } catch { return { ok: false, error: `${Z.browserName} bu sayfada eklentilere izin vermiyor.` }; }
       const pick = hits.filter(r => r && r.result && (r.result.count > 0 || r.result.known))
         .sort((a, b) => (b.result.area || 0) - (a.result.area || 0) || (b.result.known ? 1 : 0) - (a.result.known ? 1 : 0))[0];
       if (!pick) {
