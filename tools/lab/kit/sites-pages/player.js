@@ -2,7 +2,7 @@
 /* The stand-in's own player: play/seek by buttons, keys and clicks; fetches subtitles itself or hands the video a blob track, as real players do. */
 (() => {
   const toggle = v => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
-  const wrap = el => el.closest('.player, .video-js, .vid-shell');
+  const wrap = el => el.closest('.player, .video-js, .vid-shell, .portal-player') || document;
   // Never the real fullscreen: it would take over the screen of whoever runs this. The test copy of Replik reads data-lab-fs instead.
   function full(p) {
     const on = !p.hasAttribute('data-lab-fs');

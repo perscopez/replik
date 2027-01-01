@@ -148,7 +148,7 @@
     }
   }
 
-  const say = op => tab && tab.id != null ? Z.tell(tab.id, op).catch(() => null) : Promise.resolve(null);
+  const say = (op, arg) => tab && tab.id != null ? Z.tell(tab.id, op, arg).catch(() => null) : Promise.resolve(null);
   const again = async op => {
     here = await say(op);
     draw();
@@ -322,7 +322,8 @@
           on: true,
           title: vTitle,
           desc: meta,
-          rows: subtitleRows(true, host)
+          rows: subtitleRows(true, host),
+          acts: here.site === 'web' ? [act('.small', 'Metin ve kelimeler paneli', () => say('panel', true).then(() => window.close()))] : null
         });
       }
       if (st === 'none') {
@@ -335,9 +336,11 @@
           desc: here.needLang
             ? `Sistem Ayarları › Çeviri Dilleri bölümünden “${here.needLang}” dilini indirirsen cihazda Almancaya çevrilir.`
             : isWeb
-              ? 'Video altındaki Replik panelinden altyazı arayabilir veya .srt/.vtt dosyası seçebilirsin.'
+              ? 'Replik panelinden çevrimiçi altyazı arayabilir veya .srt/.vtt dosyası seçebilirsin.'
               : 'Bu videoda Almanca altyazı bulunamadı.',
-          acts: isWeb ? null : [act('.small', 'Keşfet', () => home('kesfet')), act('.small', 'Kendi filmini aç', openKino)]
+          acts: isWeb
+            ? [act('.main.small', 'Altyazı panelini aç', () => say('panel', true).then(() => window.close()))]
+            : [act('.small', 'Keşfet', () => home('kesfet')), act('.small', 'Kendi filmini aç', openKino)]
         });
       }
       if (st === 'ask' || st === 'no' || st === 'off') {

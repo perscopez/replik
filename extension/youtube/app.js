@@ -59,15 +59,21 @@
   const sameBox = (a, b) => a.width > 0 && a.height > 0 && b.width > 0 && b.height > 0
     && Math.abs(a.width - b.width) <= 24 && Math.abs(a.height - b.height) <= 48
     && Math.abs(a.left - b.left) <= 24 && Math.abs(a.top - b.top) <= 24;
+  const wrapsVideo = (par, ref) => par.width > 0 && par.height > 0 && ref.width > 0 && ref.height > 0
+    && Math.abs(par.width - ref.width) <= 24 && par.height >= ref.height - 8
+    && par.height <= Math.max(ref.height + 48, Math.min(innerHeight + 24, ref.height * 1.65))
+    && par.left <= ref.left + 24 && par.right >= ref.right - 24 && par.top <= ref.top + 24 && par.bottom >= ref.bottom - 24;
   const uiKids = el => [...el.children].filter(c => !/^(?:SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE)$/.test(c.tagName)).length;
-  /** Outermost tight single-video container (within 4 levels) so sibling control overlays are seen together with the video. */
+  /** Outermost tight single-video container (within 6 levels) so sibling control overlays are seen together with the video. */
   function footScope(p, r) {
     let scope = p;
     if (!scope || !r || !(r.width > 0 && r.height > 0)) return scope;
-    for (let i = 0; i < 4 && scope.parentElement && scope.parentElement !== doc.documentElement; i++) {
+    const fullView = r.width >= innerWidth * .85 && r.height >= innerHeight * .75;
+    for (let i = 0; i < 6 && scope.parentElement && scope.parentElement !== doc.documentElement; i++) {
       const par = scope.parentElement;
-      if (par === doc.body && !inFrame) break;
-      if (!sameBox(par.getBoundingClientRect(), r)) break;
+      if (par === doc.body && !inFrame && !fullView) break;
+      const pr = par.getBoundingClientRect();
+      if (!sameBox(pr, r) && !(fullView && pr.height <= innerHeight + 40 && pr.width <= innerWidth + 40)) break;
       if (par.querySelectorAll('video').length > 1) break;
       scope = par;
     }
@@ -79,14 +85,19 @@
     if (fs && fs.tagName !== 'VIDEO' && (!v || fs.contains(v))) return fs;
     if (v) {
       const k = v.closest(KNOWN_PLAYER);
-      if (k) return k;
+      if (k) {
+        if (getComputedStyle(k).position === 'static') k.style.position = 'relative';
+        return k;
+      }
       let el = v.parentElement;
       if (el && el !== doc.body && el !== doc.documentElement) {
-        const vr = v.getBoundingClientRect();
+        const vr = v.getBoundingClientRect(), er = el.getBoundingClientRect();
+        const ref = er.width > 0 && er.height > 0 && Math.abs(er.width - vr.width) <= 24 ? er : vr;
         let up = el;
-        for (let i = 0; i < 4 && up.parentElement && up.parentElement !== doc.body && up.parentElement !== doc.documentElement; i++) {
+        for (let i = 0; i < 5 && up.parentElement && up.parentElement !== doc.body && up.parentElement !== doc.documentElement; i++) {
           const par = up.parentElement;
-          if (!sameBox(par.getBoundingClientRect(), vr)) break;
+          const pr = par.getBoundingClientRect();
+          if (!sameBox(pr, ref) && !wrapsVideo(pr, vr)) break;
           if (par.querySelectorAll('video').length > 1) break;
           up = par;
           if (uiKids(par) > 1 && getComputedStyle(par).position !== 'static') el = par;
@@ -627,7 +638,13 @@
     start(true, { extTracks: V.extTracks, extDone: V.extDone, pickTrack: t, resetOffset: true, searchHint: V.searchHint, manualPick: true });
     if (stage) stage.flash(`Altyazı yüklendi (${raw.length} satır)`);
   }
-  const langOf = units => { const s = units.slice(0, 40).map(u => u.t).join('\n'); return Z.tongue(s) > 0 ? 'de' : (s.match(/[ğşİı]/g) || []).length > 2 ? 'tr' : 'en'; };
+  const langOf = units => {
+    const s = units.slice(0, 40).map(u => u.t).join('\n');
+    if (Z.tongue(s) > 0) return 'de';
+    if ((s.match(/[ğşİı]/g) || []).length > 2) return 'tr';
+    if ((s.match(/\b(?:le|la|les|des|une|dans|pour|vous|avec|est|sont|pas|que|qui|mais)\b/gi) || []).length >= 5) return 'fr';
+    return 'en';
+  };
 
   async function load(me) { await loading(me); if (V === me && newcomer(me)) renew(me); }
   async function loading(me) {
@@ -1040,7 +1057,7 @@
       } catch { /* fall back */ }
       return false;
     };
-    if (!WEB && await humanTr()) return;
+    if ((!WEB || (!me.extSub && me.pick.tr && !me.pick.tr.ext)) && await humanTr()) return;
     if (!alive()) return;
     me.trKind = 'auto';
     const ask = async (pick, peek) => {
@@ -1296,14 +1313,17 @@
     const de = h('div.de', { lang: 'de' }), tr = h('div.tr', { lang: targetLang() }), bar = h('div.bar'), tip = h('div.tip', { hidden: true }), flash = h('div.flash', { hidden: true, role: 'status', style: { visibility: 'visible' } });
     const btn = (label, title, f) => h('button', { type: 'button', title, 'aria-label': title, on: { click: f } }, label);
     const bLoop = btn(Z.icon('loop', 20), 'Satırı döngüye al (L)', () => toggleLoop()), bQuote = btn(Z.icon('bookmark', 20), 'Repliği kaydet (B)', () => saveQuote());
+    const bPanel = !Z.phone ? btn(Z.icon('list', 20), 'Metin ve kelimeler paneli (P)', () => toggleDrawer()) : null;
     const bMore = btn(Z.icon('sliders', 20), 'Satır ayarları', () => more(optsEl.hidden)); bMore.setAttribute('aria-expanded', 'false');
-    const tools = h('div.tools', null, ...transport(), h('span.sep', { 'aria-hidden': 'true' }), bLoop, bQuote, bMore);
+    const tools = h('div.tools', null, ...transport(), h('span.sep', { 'aria-hidden': 'true' }), bLoop, bQuote, bPanel, bMore);
     /** a row of the settings behind the last button: what it is, how it stands, its key */
     const opt = (label, key, f) => { const s = h('span', null, label), b = h('b'); return { s, b, el: h('button.o', { type: 'button', on: { click: f } }, s, b, h('kbd', { 'aria-hidden': 'true' }, key)) }; };
-    const oSlow = opt('Yavaş tekrar', '⇧S', () => toggleSlow()), oStop = opt('Satır sonunda dur', 'Q', () => toggleStop()), oDe = opt('Almanca satır', 'W', () => cycleDe()), oTr = opt('Çeviri satırı', 'E', () => cycleTr());
+    const oSlow = opt('Yavaş tekrar', '⇧S', () => toggleSlow()), oStop = opt('Satır sonunda dur', 'Q', () => toggleStop()), oDe = opt('Almanca satır', 'W', () => cycleDe()), oTr = opt('Çeviri satırı', 'E', () => cycleTr()), oLang = opt('Çeviri dili', '', () => cycleLang());
+    const oPanel = !Z.phone ? opt('Metin ve kelimeler', 'P', () => { more(false); toggleDrawer(); }) : null;
     const oTime = h('b', { role: 'status' }), later = btn(Z.icon('plus', 16), 'Altyazıyı 0,5 sn geciktir (])', () => nudge(0.5)), sooner = btn('−', 'Altyazıyı 0,5 sn öne al ([)', () => nudge(-0.5));
-    const optsEl = h('div.opts', { hidden: true, role: 'group', 'aria-label': 'Satır ayarları' }, oSlow.el, oStop.el, oDe.el, oTr.el,
+    const optsEl = h('div.opts', { hidden: true, role: 'group', 'aria-label': 'Satır ayarları' }, oSlow.el, oStop.el, oDe.el, oTr.el, oLang.el,
       h('div.o', null, h('span', null, 'Altyazı zamanı'), sooner, oTime, later),
+      oPanel && oPanel.el,
       h('button.o', { type: 'button', on: { click: () => { more(false); openKeys(); } } }, h('span', null, 'Klavye kısayolları'), h('kbd', { 'aria-hidden': 'true' }, '?')));
     const box = h('div.box.empty', null, tools, optsEl, flash, de, tr), wrap = h('div.stage', null, box);
     const pillText = h('span', null, 'Bu videoda Almanca altyazı var.');
@@ -1315,7 +1335,7 @@
         kpart('Satır', krow('Önceki satır', 'A'), krow('Sonraki satır', 'D'), krow('Tekrarla', 'S'), krow('Yavaş tekrarla', '⇧', 'S'), krow('Döngüye al', 'L'), krow('Repliği kaydet', 'B'), krow('Satır sonunda dur', 'Q')),
         h('div.kside', null,
           kpart('Görünüm', krow('Almanca satır', 'W'), krow('Çeviri satırı', 'E'), krow('Altyazıyı öne al', '['), krow('Altyazıyı geciktir', ']')),
-          kpart('Diğer', krow('Kartı kapat', 'Esc'), krow('Bu liste', '?')))));
+          kpart('Diğer', !Z.phone && krow('Metin ve kelimeler paneli', 'P'), krow('Kartı kapat', 'Esc'), krow('Bu liste', '?')))));
     root.append(wrap, tip, pill, keysEl);
     let spots = null, lastY = null, over = false, timer = 0, tipFor = null, flashT = 0, dock = false, deW = 0, deH = 0, melted = '', keyed = false, at = -1, keysOpen = false;
 
@@ -1536,17 +1556,17 @@
     const SKIP_TAG = /^(?:SCRIPT|STYLE|LINK|META|NOSCRIPT|VIDEO|AUDIO|SOURCE|TRACK|OPTION|TEMPLATE)$/;
     const CAPTION_CLS = /(?:^|[\s_-])(?:caption|captions|subtitle|subtitles|cue|vjs-text-track|jw-captions|plyr__captions|shaka-text)(?:$|[\s_-])/i;
     const CTL_SEL = 'button, input[type="range"], [role="slider"], [role="progressbar"], [role="button"], media-control-bar, media-time-range, media-play-button, media-mute-button, media-fullscreen-button, media-pip-button, [class*="control" i], [class*="progress" i], [class*="seek" i], [class*="scrub" i], [class*="timeline" i], [class*="slider" i]';
+    const BAR_HIDE_SEL = 'media-control-bar, [class*="control" i], [class*="progress" i], [class*="seek" i], [class*="scrub" i], [class*="timeline" i], [class*="bar" i]';
     const INTERACTIVE_SEL = 'button, input[type="range"], [role="slider"], [role="progressbar"], [role="button"], media-control-bar, media-time-range, media-play-button, media-mute-button, media-fullscreen-button, media-pip-button';
     const TIME_RE = /\b\d{1,2}:\d{2}(?::\d{2})?\b/;
     function hasSolidBg(cs) {
       const bg = cs.backgroundColor;
       if (!bg || bg === 'transparent') return false;
-      const m = /rgba?\([^,]+,[^,]+,[^,]+(?:,\s*([\d.]+)|\s*\/\s*([\d.]+%?))?\)/.exec(bg);
+      const m = /(?:rgba?\([^,]+,[^,]+,[^,]+,\s*(\d*\.?\d+)|\/\s*(\d*\.?\d+%?))\s*\)/.exec(bg);
       if (!m) return true;
       const raw = m[1] ?? m[2];
-      if (raw == null) return true;
       const a = raw.endsWith('%') ? parseFloat(raw) / 100 : parseFloat(raw);
-      return a > 0.05;
+      return Number.isFinite(a) ? a > 0.05 : true;
     }
     function hasPaint(cs) {
       if (hasSolidBg(cs)) return true;
@@ -1555,42 +1575,135 @@
       if (parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== 'none') return true;
       return false;
     }
+    const isFadeBackdrop = (cs, q, r) => !hasSolidBg(cs) && parseFloat(cs.borderTopWidth) <= 0 && /gradient/i.test(cs.backgroundImage || '') && q.height > 80 && q.width >= r.width * .7;
     function directText(el) {
       let s = '';
       for (const n of el.childNodes || []) if (n.nodeType === 3) s += n.data;
       return s.replace(/\s+/g, ' ').trim();
     }
+    function effectiveOpacity(el) {
+      let o = 1;
+      for (let e = el; e && e.nodeType === 1; e = e.parentElement || (e.getRootNode && e.getRootNode().host) || null) {
+        const v = parseFloat(getComputedStyle(e).opacity);
+        if (Number.isFinite(v)) o *= v;
+        if (o < .08) return o;
+      }
+      return o;
+    }
+    function deepElementsAt(x, y) {
+      const out = [], seen = new Set();
+      const visit = root => {
+        if (!root || typeof root.elementsFromPoint !== 'function') return;
+        let list;
+        try { list = root.elementsFromPoint(x, y); } catch { return; }
+        for (const el of list || []) {
+          if (!el || seen.has(el)) continue;
+          seen.add(el);
+          out.push(el);
+          if (el.shadowRoot && el.id !== 'zeile-stage' && el.id !== 'zeile-panel' && el.id !== 'zeile-meter') visit(el.shadowRoot);
+        }
+      };
+      visit(doc);
+      return out;
+    }
     function footStrip(p, r) {
       const scope = footScope(p, r);
       const maxH = Math.min(180, r.height * .45), footY = r.top + r.height * .45;
-      let top = Infinity, hidden = false, n = 0;
-      const stack = [];
+      let top = Infinity, hidden = false;
+      const isOwn = el => {
+        if (!el) return true;
+        for (let cur = el; cur; cur = cur.getRootNode && cur.getRootNode().host || null) {
+          if (cur === host || cur.id === 'zeile-stage' || cur.id === 'zeile-panel' || cur.id === 'zeile-meter' || host.contains(cur)) return true;
+        }
+        return false;
+      };
+      const isCap = el => { const c = typeof el.className === 'string' ? el.className : ''; return !!(c && CAPTION_CLS.test(c)); };
+      const climbBar = (el, q, stop) => {
+        let boxTop = q.top, at = el.parentElement;
+        while (at && at !== stop && at !== doc.body && at !== doc.documentElement) {
+          const aq = at.getBoundingClientRect();
+          if (!(aq.width > 0 && aq.height >= 2 && aq.height <= Math.min(160, r.height * .4) && aq.top >= footY && aq.top < r.bottom && aq.bottom <= r.bottom + 40)) break;
+          const acs = getComputedStyle(at);
+          if (!hasSolidBg(acs) && parseFloat(acs.borderTopWidth) <= 0 && aq.height > 100) break;
+          boxTop = Math.min(boxTop, aq.top);
+          at = at.parentElement;
+        }
+        top = Math.min(top, boxTop);
+      };
+
+      // Layer 1: viewport-coordinate probe (catches fixed portals, deep React trees, sibling overlays, Shadow DOM)
+      const extraRoots = new Set();
+      const vx0 = Math.max(0, r.left + 2), vx1 = Math.min(innerWidth - 1, r.right - 2);
+      const vy0 = Math.max(0, footY), vy1 = Math.min(innerHeight - 1, r.bottom - 2);
+      if (vx1 > vx0 + 20 && vy1 > vy0 + 10) {
+        const cols = [.05, .16, .30, .50, .70, .84, .95], minY = Math.max(vy0, r.bottom - Math.min(180, r.height * .38));
+        const probed = new Set();
+        for (let y = vy1 - 6; y >= minY; y -= 12) {
+          for (const f of cols) {
+            const x = vx0 + (vx1 - vx0) * f;
+            for (const el of deepElementsAt(x, y)) {
+              if (probed.has(el)) continue;
+              probed.add(el);
+              if (el === doc.documentElement || el === doc.body || el === p || isOwn(el) || SKIP_TAG.test(el.tagName) || isCap(el)) continue;
+              if (el.closest?.('#zeile-stage, #zeile-panel, #zeile-meter')) continue;
+              const q = el.getBoundingClientRect();
+              if (!(q.width > 0 && q.height >= 1 && q.height <= maxH && q.top >= footY && q.top < r.bottom - 1 && q.bottom <= r.bottom + 40 && q.right > r.left + 2 && q.left < r.right - 2)) continue;
+              const cs = getComputedStyle(el);
+              if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse' || effectiveOpacity(el) < .08) continue;
+              // Collect enclosing bottom container so sibling thin scrubbers or pointer-events:none watermarks inside it are scanned too.
+              let anc = el;
+              for (let k = 0; k < 3 && anc.parentElement && anc.parentElement !== doc.body && anc.parentElement !== doc.documentElement; k++) {
+                const par = anc.parentElement, pq = par.getBoundingClientRect();
+                if (pq.height <= Math.min(220, r.height * .48) && pq.top >= footY - 30 || sameBox(pq, r)) anc = par;
+                else break;
+              }
+              if (anc !== scope) extraRoots.add(anc);
+              if (isFadeBackdrop(cs, q, r)) continue;
+              const isUi = el.matches?.(INTERACTIVE_SEL)
+                || el.matches?.(CTL_SEL) && (q.height <= 24 || hasPaint(cs))
+                || el.tagName === 'svg' || el.tagName === 'SVG' || el.tagName === 'IMG'
+                || cs.cursor === 'pointer' || hasPaint(cs) || !!directText(el);
+              if (isUi) climbBar(el, q, null);
+            }
+          }
+        }
+      }
+
+      // Layer 2: reverse-order (last/topmost child first) DOM + open ShadowRoot scan across scope and discovered bar containers
+      let n = 0;
+      const visited = new Set(), stack = [];
       const pushKids = (root, op, clip) => {
         const kids = root && root.children;
         if (!kids) return;
-        for (let i = kids.length - 1; i >= 0; i--) stack.push([kids[i], op, clip]);
+        for (let i = 0; i < kids.length; i++) stack.push([kids[i], op, clip]);
       };
-      if (scope.shadowRoot) pushKids(scope.shadowRoot, 1, false);
-      pushKids(scope, 1, false);
-      while (stack.length && n < 500) {
+      for (const root of [scope, ...extraRoots]) {
+        if (!root || isOwn(root)) continue;
+        const baseOp = root === scope ? 1 : effectiveOpacity(root);
+        if (root.shadowRoot) pushKids(root.shadowRoot, baseOp, false);
+        pushKids(root, baseOp, false);
+      }
+      while (stack.length && n < 2000) {
         const [el, parentOp, parentClip] = stack.pop();
-        if (el === host || el.id === 'zeile-stage' || el.id === 'zeile-panel' || el.id === 'zeile-meter') continue;
-        if (SKIP_TAG.test(el.tagName)) continue;
-        const cls = typeof el.className === 'string' ? el.className : '';
-        if (cls && CAPTION_CLS.test(cls)) continue;
+        if (visited.has(el) || isOwn(el) || SKIP_TAG.test(el.tagName) || isCap(el)) continue;
+        visited.add(el);
         n++;
         const cs = getComputedStyle(el);
-        if (cs.display === 'none') { if (el.matches?.(CTL_SEL)) hidden = true; continue; }
+        if (cs.display === 'none') {
+          if (el.matches?.(BAR_HIDE_SEL)) hidden = true;
+          continue;
+        }
         const oRaw = parseFloat(cs.opacity), op = parentOp * (Number.isFinite(oRaw) ? oRaw : 1);
         const q = el.getBoundingClientRect();
         const collapsed = parentClip || (cs.overflowY === 'hidden' && q.height <= 1) || (cs.overflowX === 'hidden' && q.width <= 1);
         if (el.shadowRoot) pushKids(el.shadowRoot, op, collapsed);
-        if (el.children && el.children.length) pushKids(el, op, collapsed);
+        if (el.tagName !== 'svg' && el.tagName !== 'SVG' && el.children && el.children.length) pushKids(el, op, collapsed);
         const vis = !collapsed && op >= .08 && cs.visibility !== 'hidden' && cs.visibility !== 'collapse';
         const horiz = q.width > 0 && q.right > r.left + 2 && q.left < r.right - 2;
         const offBelow = horiz && q.height >= 1 && q.top >= r.bottom - 1 && q.top <= r.bottom + 240;
         if (offBelow) { if (el.matches?.(CTL_SEL)) hidden = true; continue; }
         if (!horiz || !(q.height >= 1 && q.height <= maxH && q.top >= footY && q.top < r.bottom - 1 && q.bottom <= r.bottom + 40)) continue;
+        if (isFadeBackdrop(cs, q, r)) continue;
         let hit = false;
         if (el.matches?.(INTERACTIVE_SEL)) {
           hit = true;
@@ -1609,23 +1722,14 @@
         }
         if (!hit) continue;
         if (!vis) { hidden = true; continue; }
-        let boxTop = q.top;
-        let at = el.parentElement;
-        while (at && at !== scope) {
-          const aq = at.getBoundingClientRect();
-          if (!(aq.width > 0 && aq.height >= 2 && aq.height <= Math.min(160, r.height * .4) && aq.top >= footY && aq.top < r.bottom && aq.bottom <= r.bottom + 40)) break;
-          const acs = getComputedStyle(at);
-          if (!hasSolidBg(acs) && parseFloat(acs.borderTopWidth) <= 0 && aq.height > 100) break;
-          boxTop = Math.min(boxTop, aq.top);
-          at = at.parentElement;
-        }
-        top = Math.min(top, boxTop);
+        climbBar(el, q, scope);
       }
       return top < Infinity ? { top, shown: true } : hidden ? { top: r.bottom, shown: false } : null;
     }
     /** YouTube's own controls push the line up, but never while the pointer is on it or a card is open: nobody should have to chase a button */
     function lift() {
       if (doc.hidden) return;
+      if (over && !keyed && !box.matches(':hover')) over = false;
       melt();
       host.classList.toggle('paused', !!video && video.paused && !card.isOpen && !keysOpen);
       const p = player(); if (!p || over || card.isOpen || keysOpen || dock) return;
@@ -1634,7 +1738,7 @@
         const r = host.getBoundingClientRect();
         const liftFor = (topPx, fallbackPx) => {
           if (r.height > 0 && Number.isFinite(topPx) && topPx < r.bottom) {
-            return Math.round(Math.max(0, Math.min(r.height * .48, r.bottom - topPx + 12 - r.height * .05)));
+            return Math.round(Math.max(0, Math.min(r.height * .5, r.bottom - topPx + 14 - r.height * .05)));
           }
           return fallbackPx;
         };
@@ -1644,7 +1748,7 @@
           const extra = r.height > 0 ? footStrip(p, r) : null;
           const shown = active || !!(extra && extra.shown);
           const top = Math.min(active ? barTop : Infinity, extra && extra.shown ? extra.top : Infinity);
-          const fb = c && c.offsetHeight ? c.offsetHeight + 10 : fallbackPx;
+          const fb = c && c.offsetHeight ? c.offsetHeight + 12 : fallbackPx;
           host.style.setProperty('--lift', liftFor(top, fb) + 'px');
           host.classList.toggle('ctl', shown);
         };
@@ -1653,7 +1757,7 @@
         if (p.classList.contains('plyr')) return knownBar('.plyr__controls', !p.classList.contains('plyr--hide-controls'), 52);
         if (p.classList.contains('artplayer-app')) return knownBar('.art-bottom', p.classList.contains('art-control-show'), 54);
         const strip = r.height > 0 ? footStrip(p, r) : null;
-        // the plate already stands 5% above the foot: only the rest of the way to 12px over the strip is added
+        // the plate already stands 5% above the foot: only the rest of the way to 14px over the strip is added
         const fallback = video && video.controls ? Math.round(Math.max(24, 68 - r.height * .05)) : 56;
         host.style.setProperty('--lift', (strip ? liftFor(strip.top, fallback) : fallback) + 'px');
         host.classList.toggle('ctl', strip ? strip.shown : !!video && (video.paused || p.matches(':hover')));
@@ -1680,6 +1784,10 @@
       row(oDe, DE[s.de] || DE.full, s.de !== 'full');
       oTr.s.textContent = targetName() + ' satır';
       row(oTr, TR[s.tr] || TR.show, s.tr !== 'show');
+      row(oLang, targetName(), targetLang() !== 'tr');
+      if (bPanel) { bPanel.classList.toggle('on', drawerOpen); bPanel.setAttribute('aria-pressed', String(drawerOpen)); }
+      if (oPanel) row(oPanel, drawerOpen ? 'açık' : 'kapalı', drawerOpen);
+      host.classList.toggle('drawer-open', drawerOpen);
       const o = V && V.userOffset || 0; oTime.textContent = `${o > 0 ? '+' : ''}${String(o).replace('.', ',')} sn`;
       hold(); syncQuote();
       trLine();
@@ -1737,7 +1845,7 @@
   }
 
   /* ---------- putting things on the page ---------- */
-  let watched = null, shown = false, flexyEl = null, liftTimer = 0, liftFollow = 0;
+  let watched = null, shown = false, flexyEl = null, drawerOpen = false, liftTimer = 0, liftFollow = 0;
   const scheduleLift = (delay = 90, again = 0) => {
     if (!liftTimer) liftTimer = setTimeout(() => { liftTimer = 0; if (stage) stage.lift(); }, delay);
     if (again) { clearTimeout(liftFollow); liftFollow = setTimeout(() => { liftFollow = 0; if (stage) stage.lift(); }, again); }
@@ -1832,10 +1940,34 @@
     });
   }
 
+  function toggleDrawer(want) {
+    if (Z.phone || !V) return;
+    const p = player();
+    if (!WEB && !fsEl()) {
+      if (!st.settings.panel) app.set({ panel: true });
+      const el = doc.getElementById('zeile-panel');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const next = typeof want === 'boolean' ? want : !drawerOpen;
+    if (next && !p) return;
+    drawerOpen = next;
+    if (drawerOpen) {
+      if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+      panel ||= Z.makePanel(app);
+      panel.setDrawer(true, p, () => toggleDrawer(false));
+    } else if (panel) {
+      if (inFrame || !st.settings.panel || fsEl()) panel.unmount();
+      else panel.setDrawer(false);
+    }
+    if (stage) stage.apply();
+  }
+
   function draw() {
     if (V) watchPlayer(); else releasePlayer();
     syncClock();
     const p = player(), s = V && V.status, active = ['ok', 'load', 'err'].includes(s) || (s === 'none' && V && V.canExt), line = s === 'ok' || s === 'ask', list = st.settings.panel && active;
+    if (!active || !p) drawerOpen = false;
     const under = !!Z.phone && Z.phone.upright(), to = !line || !p ? null : under ? Z.phone.block() : area();
     if (to) {
       stage ||= makeStage(); stage.mount(Z.kino ? doc.querySelector('.kino-box') || to : to, under);
@@ -1847,10 +1979,18 @@
     if (WEB && s === 'ok' && video && video.textTracks) {
       for (const tt of video.textTracks) if (tt.mode === 'showing') borrow(tt);
     } else if (s !== 'load') giveBack();
-    if (WEB && inFrame) { relayFull(); return; }
+    if (drawerOpen && p) {
+      panel ||= Z.makePanel(app);
+      panel.setDrawer(true, p, () => toggleDrawer(false));
+      if (WEB && inFrame) relayFull();
+      return;
+    }
+    if (WEB && inFrame) { if (panel) panel.unmount(); relayFull(); return; }
     if (active) { meter ||= makeMeter(); meter.mount(); } else if (meter) meter.unmount();
     if (list) {
-      panel ||= Z.makePanel(app); panel.mount();
+      panel ||= Z.makePanel(app);
+      if (panel.drawer) panel.setDrawer(false);
+      else panel.mount();
       if (Z.kino) {
         const root = doc.getElementById('zeile-panel')?.shadowRoot;
         if (root && !root.getElementById('kino-panel-style')) {
@@ -1864,7 +2004,7 @@
     if (is !== shown) { shown = is; window.dispatchEvent(new Event('resize')); }                     // page.css changes the size of the player: YouTube has to measure it again
   }
 
-  function stop() { flush(true); restoreRate(); resetLoop(); cancelAnimationFrame(raf); raf = 0; pin = held = help = begun = lastStepT = -1; jumpAt = scrubAt = 0; byUs = ''; if (stage) stage.closeKeys(); V = null; relayTop({ kind: 'bye' }); draw(); }
+  function stop() { flush(true); restoreRate(); resetLoop(); cancelAnimationFrame(raf); raf = 0; pin = held = help = begun = lastStepT = -1; jumpAt = scrubAt = 0; byUs = ''; drawerOpen = false; if (stage) stage.closeKeys(); V = null; relayTop({ kind: 'bye' }); draw(); }
 
   const app = {
     get V() { return V; }, get st() { return st; }, ends, go, look, transport, saveQuote,
@@ -1881,6 +2021,7 @@
   const cycleDe = () => { const n = { full: 'new', new: 'hide' }[st.settings.de] || 'full'; app.set({ de: n }); if (stage) stage.flash('Almanca satır: ' + DE[n]); };
   /** without a translation only the row of meanings is left to choose */
   const cycleTr = () => { const s = st.settings.tr, n = V && !V.trKind ? s === 'new' ? 'hide' : 'new' : { show: 'new', new: 'blur', blur: 'hide' }[s] || 'show'; app.set({ tr: n }); if (stage) stage.flash(targetName() + ' satır: ' + TR[n]); };
+  const cycleLang = () => { const order = ['tr', 'en', 'fr'], next = order[(order.indexOf(targetLang()) + 1) % order.length]; app.set({ trLang: next }); if (stage) stage.flash('Çeviri dili: ' + (Z.TR_LANGS?.[next] || next)); };
 
   /** after settings or word states changed */
   function apply() {
@@ -1963,6 +2104,7 @@
   if (WEB) {
     listen(doc, 'pointermove', () => scheduleLift(90, 380), { passive: true });
     listen(doc, 'pointerdown', () => scheduleLift(90, 380), { passive: true });
+    listen(doc, 'click', () => scheduleLift(90, 380), { passive: true });
     listen(doc, 'transitionend', () => scheduleLift(60), { passive: true });
   }
   listen(doc, 'visibilitychange', () => {
@@ -1981,7 +2123,8 @@
       if (stage && stage.keysOpen) { stage.closeKeys(); e.stopPropagation(); e.preventDefault(); return; }
       if (stage && stage.open) { stage.more(false); e.stopPropagation(); e.preventDefault(); return; }
       const c = [stage && stage.card, panel && panel.card].find(x => x && x.isOpen);
-      if (c) { c.close(); e.stopPropagation(); e.preventDefault(); }
+      if (c) { c.close(); e.stopPropagation(); e.preventDefault(); return; }
+      if (drawerOpen) { toggleDrawer(false); e.stopPropagation(); e.preventDefault(); }
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1996,7 +2139,7 @@
     const step = e.shiftKey ? 2 : 0.5;
     const f = e.shiftKey
       ? { KeyS: toggleSlow, BracketLeft: () => nudge(-step), BracketRight: () => nudge(step) }[e.code]
-      : { KeyA: () => move(-1), KeyS: () => move(0), KeyD: () => move(1), KeyL: toggleLoop, KeyB: () => saveQuote(), KeyQ: toggleStop, KeyW: cycleDe, KeyE: cycleTr, BracketLeft: () => nudge(-step), BracketRight: () => nudge(step) }[e.code];
+      : { KeyA: () => move(-1), KeyS: () => move(0), KeyD: () => move(1), KeyL: toggleLoop, KeyB: () => saveQuote(), KeyQ: toggleStop, KeyW: cycleDe, KeyE: cycleTr, KeyP: () => toggleDrawer(), BracketLeft: () => nudge(-step), BracketRight: () => nudge(step) }[e.code];
     if (!f) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (stage) { if (stage.keysOpen) stage.closeKeys(); stage.card.close(); }
@@ -2035,11 +2178,11 @@
     // YouTube multi-audio switch (e.g., original <-> German auto-dub): reload if the chosen caption track changes.
     if (!WEB && !V.manualPick && page.audio && V.audio && page.audio !== V.audio) {
       V.audio = page.audio;
-      const np = Z.pickTracks(page.tracks), nt = np.de || np.other || null;
+      const np = Z.pickTracks(page.tracks, targetLang()), nt = np.de || np.other || null;
       if ((nt ? nt.id : '') !== V.trackId) return start(V.force);
     }
     if (newcomer(V)) return renew(V);
-    if (V.status === 'none' && !V.from && (Z.pickTracks(page.tracks).de || Z.pickTracks(page.tracks).other) || V.status === 'ask' && !wait()) return start();
+    if (V.status === 'none' && !V.from && (Z.pickTracks(page.tracks, targetLang()).de || Z.pickTracks(page.tracks, targetLang()).other) || V.status === 'ask' && !wait()) return start();
     draw();
   }
 
@@ -2155,9 +2298,16 @@
         topMeta = msg.meta;
         pollWeb(prevKey !== (topMeta.key || '') || !!(V && V.quiet));
       } else if (msg.kind === 'go' && typeof msg.i === 'number') go(msg.i);
+      else if (msg.kind === 'move' && typeof msg.d === 'number') move(msg.d);
+      else if (msg.kind === 'slow') toggleSlow();
+      else if (msg.kind === 'loop') toggleLoop();
+      else if (msg.kind === 'autoPause') toggleStop();
+      else if (msg.kind === 'cycleDe') cycleDe();
+      else if (msg.kind === 'cycleTr') cycleTr();
+      else if (msg.kind === 'panel') toggleDrawer(typeof msg.open === 'boolean' ? msg.open : undefined);
       else if (msg.kind === 'nudge' && typeof msg.d === 'number') nudge(msg.d);
       else if (msg.kind === 'rate' && typeof msg.rate === 'number') setRate(msg.rate);
-      else if (msg.kind === 'quote' && typeof msg.i === 'number') saveQuote(msg.i);
+      else if (msg.kind === 'quote') saveQuote(typeof msg.i === 'number' ? msg.i : undefined);
       else if (msg.kind === 'vtt' && typeof msg.text === 'string') uploadVtt(msg.text, msg.name);
       else if (msg.kind === 'pick' && typeof msg.id === 'string') pickTrack(msg.id);
       else if (msg.kind === 'search' && typeof msg.query === 'string') searchSubs(msg.query);
@@ -2198,7 +2348,8 @@
   Object.assign(Z.ops, {
     state,
     open() { if (page.id) start(true); return state(); },
-    close() { if (V) { V.status = 'no'; V.force = false; V.search = null; draw(); } return state(); }
+    close() { if (V) { V.status = 'no'; V.force = false; V.search = null; draw(); } return state(); },
+    panel(open) { toggleDrawer(typeof open === 'boolean' ? open : undefined); return state(); }
   });
 
   /** Asks for settings and words. Without an answer the panel says why, and Replik goes on trying. */

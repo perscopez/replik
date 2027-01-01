@@ -291,7 +291,7 @@
    *  A page that was open during the update keeps the old copy, which is dead: it gives no answer.
    *  Checks all frames so embedded players answer the popup too. */
   Z.tell = async (tab, op, arg = null) => {
-    const all = op === 'state' || op === 'open' || op === 'close';
+    const all = op === 'state' || op === 'open' || op === 'close' || op === 'panel';
     const res = await browser.scripting.executeScript({
       target: { tabId: tab, ...(all ? { allFrames: true } : {}) }, injectImmediately: true, args: [browser.runtime.getURL(''), op, arg],
       func: (home, op, arg) => browser.runtime.getURL('') === home && globalThis.Zeile?.ops?.[op]?.(arg) || null

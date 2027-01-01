@@ -101,12 +101,12 @@
     const host = h('div', { id: 'zeile-panel' }), root = host.attachShadow({ mode: 'open' });
     // another site has no column to fill: a panel that only says why there are no lines is as tall as what it says
     Z.useStyle(root, 'panel', 'list', 'card', 'form', ':host(.web-panel:not(.phone)) .panel.bare:not(.shut) { height: auto; max-height: var(--tall, min(580px, 70vh)); } :host(.web-panel:not(.phone)) .panel.bare .view { flex: 0 1 auto; }');
-    let tab = 'text', shut = false, rows = [], of = null, drawn = '', follow = true, seen = null, list = null, seek = null, syncUi = null;           // list, seek, syncUi: of the text tab
+    let tab = 'text', shut = false, drawerOn = false, drawerTo = null, drawerClose = null, rows = [], of = null, drawn = '', follow = true, seen = null, list = null, seek = null, syncUi = null;           // list, seek, syncUi: of the text tab
     let wQuery = '', wSort = 'rank', only = 'all', subs = false, asked = !Z.phone;                       // subs: the subtitle settings are open; asked: the search row is on show
 
     const open = id => { shut = false; tab = id; drawn = ''; draw(); };
     const tabs = Z.part.tabs({ items: [['text', 'Metin'], ['words', 'Kelimeler'], ['set', 'Ayarlar']], value: tab, on: open, label: 'Panel' }), setTab = tabs.lastChild;
-    const fold = h('button.act.bare.icon', { type: 'button', on: { click: () => { shut = !shut; drawn = ''; draw(); } } });
+    const fold = h('button.act.bare.icon', { type: 'button', on: { click: () => { if (drawerOn && drawerClose) return drawerClose(); shut = !shut; drawn = ''; draw(); } } });
     const ready = () => !!app.V && app.V.status === 'ok';
     const more = Z.part.menu('Diğer seçenekler', () => [
       ready() && Z.phone && { label: 'Metinde ara', icon: 'search', on: () => { asked = true; open('text'); find.input.focus(); } },
@@ -133,7 +133,8 @@
     const view = h('div.view'), chip = h('button.follow', { type: 'button', hidden: true, on: { click: () => { follow = true; chip.hidden = true; current(app.V.cur, true); } } });
     const woe = h('div.woe', { hidden: true });                                                             // what could not be saved
     const box = h('div.panel', null, bar, woe, top, view, chip);
-    box.addEventListener('keydown', e => { if (e.target.matches('input, select, textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopPropagation(); } });   // typing is not a shortcut
+    box.addEventListener('keydown', e => { if (e.target.matches('input, select, textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopPropagation(); } else if (drawerOn && e.key !== 'Escape') e.stopPropagation(); });   // typing is not a shortcut
+    for (const t of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'wheel', 'touchstart', 'touchend']) box.addEventListener(t, e => { if (drawerOn) e.stopPropagation(); }, { passive: true });
     root.append(box);
 
     const card = (Z.phone ? Z.phone.card : Z.makeCard)({
@@ -156,9 +157,21 @@
     size.observe(host); size.observe(view);
     app.ends.push(() => { size.disconnect(); if (seen) seen.disconnect(); clearTimeout(later); });
 
-    /** right column on wide pages, above the comments on narrow ones, under the line on a phone */
+    /** right column on wide pages, above the comments on narrow ones, under the line on a phone, or docked inside a player as a drawer */
     function mount() {
       theme();
+      if (drawerOn && drawerTo && drawerTo.isConnected) {
+        host.classList.add('drawer');
+        host.style.colorScheme = 'dark';
+        if (host.parentNode !== drawerTo) {
+          const y = view.scrollTop;
+          drawerTo.append(host);
+          if (y) view.scrollTop = y;
+          if (app.V && app.V === of) align(rows[app.V.cur], true);
+        }
+        return;
+      }
+      host.classList.remove('drawer');
       if (Z.phone) { const to = Z.phone.block(); if (to && host.parentNode !== to) to.append(host); return; }
       if (Z.web) {
         const loc = app.mountAnchor && app.mountAnchor();
@@ -235,7 +248,7 @@
       top.hidden = shut || tab !== 'text' || V.status !== 'ok';
       if (list) size.unobserve(list);
       if (seen) seen.disconnect();
-      fold.title = shut ? 'Aç' : 'Küçült'; fold.setAttribute('aria-label', fold.title); fold.replaceChildren(Z.icon(shut ? 'down' : 'up', 20));
+      fold.title = drawerOn ? 'Paneli kapat (P)' : shut ? 'Aç' : 'Küçült'; fold.setAttribute('aria-label', fold.title); fold.replaceChildren(Z.icon(drawerOn ? 'close' : shut ? 'down' : 'up', 20));
       setTab.hidden = tab !== 'set'; tabs.set(shut ? '' : tab);
       updateWordsPill(); trouble();
       if (shut) return;
@@ -551,6 +564,15 @@
     }
     /** the line on the video has given up its words, or taken them back */
     const reveal = open => { if (list) list.classList.toggle('peek', open); };
-    return { card, mount, draw, current, turkish, lines, recut, refresh, reveal, trouble, unmount: () => { card.close(); host.remove(); drawn = ''; } };
+    function setDrawer(on, container, onClose) {
+      drawerOn = !!(on && container);
+      drawerTo = drawerOn ? container : null;
+      drawerClose = drawerOn ? (onClose || null) : null;
+      if (drawerOn) shut = false;
+      drawn = '';
+      if (drawerOn) { mount(); draw(); }
+      else { host.classList.remove('drawer'); mount(); draw(); }
+    }
+    return { host, card, mount, draw, current, turkish, lines, recut, refresh, reveal, trouble, setDrawer, get drawer() { return drawerOn; }, unmount: () => { drawerOn = false; drawerTo = null; host.classList.remove('drawer'); card.close(); host.remove(); drawn = ''; } };
   };
 })(globalThis.Zeile ||= {});

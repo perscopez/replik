@@ -269,7 +269,22 @@
     if (e.key === '?' || (e.shiftKey && e.code === 'Slash' && (e.key === '/' || e.key === '?'))) {
       e.preventDefault(); e.stopImmediatePropagation();
       relay({ kind: 'keys' });
+      return;
     }
+    if (e.shiftKey && !(e.code === 'KeyS' || e.code === 'BracketLeft' || e.code === 'BracketRight')) return;
+    const step = e.shiftKey ? 2 : 0.5;
+    const msg = e.shiftKey
+      ? { KeyS: { kind: 'slow' }, BracketLeft: { kind: 'nudge', d: -step }, BracketRight: { kind: 'nudge', d: step } }[e.code]
+      : {
+          KeyA: { kind: 'move', d: -1 }, KeyS: { kind: 'move', d: 0 }, KeyD: { kind: 'move', d: 1 },
+          KeyL: { kind: 'loop' }, KeyB: { kind: 'quote' }, KeyQ: { kind: 'autoPause' },
+          KeyW: { kind: 'cycleDe' }, KeyE: { kind: 'cycleTr' }, KeyP: { kind: 'panel' },
+          BracketLeft: { kind: 'nudge', d: -step }, BracketRight: { kind: 'nudge', d: step }
+        }[e.code];
+    if (!msg) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (panel && panel.card && panel.card.isOpen) panel.card.close();
+    relay(msg);
   }, { capture: true });
 
   const state = () => {

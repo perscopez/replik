@@ -265,6 +265,8 @@ button.act:active:not(:disabled), a.act:active { transform: scale(.98); }
 :host(.dock) .pill button { min-height: 44px; }
 :host(.dock) .flash { position: fixed; top: 14px; bottom: auto; z-index: 9; }
 :host(.beside) .stage { right: calc(356px + env(safe-area-inset-right)); }
+:host(.drawer-open) .stage { right: min(406px, 44%); }
+@container (max-width: 820px) { :host(.drawer-open) .stage { right: 0; } }
 @media (prefers-reduced-motion: reduce) { .stage, .bar.go, .tr, .tr.blur, .tools, .tools button { transition: none; } .keys { animation: none; } }
 `;
 
@@ -280,6 +282,8 @@ button.act:active:not(:disabled), a.act:active { transform: scale(.98); }
   const PANEL = WORD + `
 :host { all: initial; display: block; position: relative; z-index: 60; margin: 0 0 16px !important; font-family: var(--body); }
 :host(.web-panel) { margin-top: 8px !important; }
+:host(.drawer) { position: absolute !important; top: 12px; right: 12px; bottom: 12px; left: auto; width: min(390px, calc(100% - 24px)); margin: 0 !important; z-index: 2147483020; pointer-events: auto; }
+:host(.drawer) .panel { height: 100% !important; max-height: none !important; box-shadow: var(--shadow-card); }
 .panel { position: relative; display: flex; flex-direction: column; height: var(--tall, min(580px, 70vh)); overflow: hidden; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; font: 400 14px/1.5 var(--body); }
 .panel.shut { height: auto; }
 [hidden] { display: none !important; }
