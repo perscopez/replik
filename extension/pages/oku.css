@@ -1,10 +1,10 @@
-/* Replik: a quiet typographic page for reading. */
+/* Replik: reading view for saved texts and transcripts. */
 :root {
-  --oku-bg: light-dark(#faf8f4, #141210);
-  --oku-bar-bg: light-dark(#faf8f4, #141210);
-  --oku-ink: light-dark(#1a1713, #efeae0);
-  --oku-dim: light-dark(#61584d, #a89f92);
-  --oku-sz: 19.5px;
+  --oku-bg: light-dark(#ffffff, #141517);
+  --oku-bar-bg: light-dark(#ffffff, #141517);
+  --oku-ink: light-dark(#14161a, #f1f3f5);
+  --oku-dim: light-dark(#525866, #9ca3af);
+  --oku-sz: 19px;
   --oku-bar-h: 52px;
 }
 

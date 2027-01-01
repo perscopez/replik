@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Replik",
   "version": "4.0.0",
-  "description": "Sahne sahne, satır satır Almanca. Videolarda ve web sayfalarında kelimeye dokun, replikleri sahnesiyle sakla, Wortgarten’a gönder.",
+  "description": "Videolarda, yerel filmlerde ve web sayfalarında Almanca kelimelere tıkla; anlamını, artikelini ve cümlesini gör, Wortgarten’a kaydet.",
   "icons": {
     "48": "icons/icon-48.png",
     "96": "icons/icon-96.png",

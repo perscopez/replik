@@ -10,7 +10,7 @@ import Translation
 /// taken, ask again later) · translation "supported" (pack missing) / "unsupported" · model "deviceNotEligible" / "appleIntelligenceNotEnabled" / "modelNotReady" / "language" ·
 /// speech "here" / "supported" / "downloading" / "unsupported".
 enum Native {
-  static let languages = ["tr", "en"]
+  static let languages = ["tr", "en", "fr"]
   /// translation and speech can take long the first time or behind other work, and the extension waits 120 s for them; for the rest it gives up after 14 s or more
   static func limit(_ op: String?) -> Double { op == "translate" || op == "hear" ? 110 : 12 }
   /// more is not sent by the extension; a longer text is left without a result instead of holding up the others
@@ -33,12 +33,12 @@ enum Native {
         let s = await Translator.state(from: from, to: to)
         return ["ok": s == "installed", "state": s]
       }
-      async let tr = Translator.state(from: "de", to: "tr"), en = Translator.state(from: "en", to: "de"), de = Ear.state("de"), heardEn = Ear.state("en")
-      let state = ["tr": await tr, "en": await en]
+      async let tr = Translator.state(from: "de", to: "tr"), deEn = Translator.state(from: "de", to: "en"), deFr = Translator.state(from: "de", to: "fr"), en = Translator.state(from: "en", to: "de"), de = Ear.state("de"), heardEn = Ear.state("en")
+      let state = ["tr": await tr, "de_en": await deEn, "de_fr": await deFr, "en": await en]
       var hear = ["de": await de, "en": await heardEn]
       // a film may speak any language: the caller names it
       if let more = message["lang"] as? String, validLang(more), hear[more] == nil { hear[more] = await Ear.state(more) }
-      return ["ok": state["tr"] == "installed", "translate": state, "mend": Mender.state, "hear": hear]
+      return ["ok": state["tr"] == "installed" || state["de_en"] == "installed" || state["de_fr"] == "installed", "translate": state, "mend": Mender.state, "hear": hear]
     case "translate":
       let from = (message["from"] as? String) ?? "de"
       guard let texts = message["texts"] as? [String], texts.count <= maxTexts, let to = message["to"] as? String, validLang(from), validLang(to), from.lowercased() != to.lowercased() else { return fail("input") }

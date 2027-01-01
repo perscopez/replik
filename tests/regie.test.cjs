@@ -156,13 +156,38 @@ test('partial native translations retry only missing lines and save progress eve
 });
 
 test('the cast names every helper and what replaces it', async t => {
-  let nat = { ok: true, translate: { tr: 'installed', en: 'supported' }, mend: 'appleIntelligenceNotEnabled', hear: { de: 'here', en: 'installed' } };
+  let nat = { ok: true, translate: { tr: 'installed', de_en: 'installed', de_fr: 'supported', en: 'supported' }, mend: 'appleIntelligenceNotEnabled', hear: { de: 'here', en: 'installed' } };
   helpers(t, { native: () => nat });
   const state = async () => Object.fromEntries((await Z.cast()).map(r => [r.id, r.state]));
-  assert.deepEqual(await state(), { dict: 'ready', ear: 'near', ear2: 'ready', tr: 'ready', en: 'fetch', mend: 'fetch', voice: 'fetch' });
+  assert.deepEqual(await state(), { dict: 'ready', ear: 'near', ear2: 'ready', tr: 'ready', de_en: 'ready', de_fr: 'fetch', en: 'fetch', mend: 'fetch', voice: 'fetch' });
   nat = { ok: false };                                                                    // no app: the rules still work
-  assert.deepEqual(await state(), { dict: 'ready', ear: 'off', ear2: 'off', tr: 'off', en: 'off', mend: 'off', voice: 'fetch' });
+  assert.deepEqual(await state(), { dict: 'ready', ear: 'off', ear2: 'off', tr: 'off', de_en: 'off', de_fr: 'off', en: 'off', mend: 'off', voice: 'fetch' });
   for (const r of await Z.cast()) if (r.state !== 'ready') assert.ok(r.note.length > 20, r.id);
+});
+
+test('inTurkish translates into English and French when requested and saves trLang', async t => {
+  const seen = [], shelved = [];
+  helpers(t, {
+    translate: ({ from, to, lines, peek }) => {
+      seen.push({ from, to, peek: !!peek });
+      if (peek) return { tr: {}, native: true };
+      return { tr: Object.fromEntries(lines.map(l => [l.h, `${to.toUpperCase()}:${l.t}`])), native: true };
+    },
+    shelve: ({ d }) => { shelved.push(d); return {}; }
+  });
+  const enLines = [[0, 1, 'Guten Morgen.', '']];
+  assert.deepEqual(await Z.inTurkish('id-en', enLines, { to: 'en' }), { done: 1, all: 1 });
+  assert.equal(enLines[0][3], 'EN:Guten Morgen.');
+  assert.equal(shelved.at(-1).trLang, 'en');
+  assert.ok(seen.some(x => x.from === 'de' && x.to === 'en' && !x.peek));
+
+  const frLines = [[0, 1, 'Guten Abend.', '']];
+  assert.deepEqual(await Z.inTurkish('id-fr', frLines, { to: 'fr' }), { done: 1, all: 1 });
+  assert.equal(frLines[0][3], 'FR:Guten Abend.');
+  assert.equal(shelved.at(-1).trLang, 'fr');
+
+  helpers(t, { translate: ({ peek }) => peek ? { tr: {}, native: true } : { tr: {}, native: false, why: 'supported' }, shelve: () => ({}) });
+  await assert.rejects(Z.inTurkish('id-fr2', [[0, 1, 'Hallo.', '']], { to: 'fr' }), e => e.why === 'pack' && /Fransızca/.test(e.message));
 });
 
 test('a film in another language is heard in that language, and the texts name it', async t => {

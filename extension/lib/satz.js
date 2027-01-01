@@ -1,4 +1,4 @@
-/* Zeile: finds, for every word of a German text, the dictionary entry that fits the sentence.
+/* Replik: finds, for every word of a German text, the dictionary entry that fits the sentence.
    analyse(D, lines) -> { heads: {id: head}, lines: [[token…]…] }
    token = { a, b, c: [[id, code]…], k?: [line, index] (other half of a separable verb), h?: phrase id, z?: [part ids], f?: 'n' name | 'f' filler | 'd' digits }
    A word that is only understood through its parts (Klausurenphase, rumschweben) gets an id of its own: "+<part ids>|<word>|<class>[|<affix>]". */

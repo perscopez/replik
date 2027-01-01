@@ -16,19 +16,19 @@ struct Now {
   var canAsk = true
   var pad = false
   /// "installed", "supported" (not downloaded yet), "unsupported"
-  var german = "", english = ""
+  var german = "", germanEn = "", germanFr = "", english = ""
   /// Ear.state: "installed", "here", "supported", "downloading", "unsupported"
   var speech = ""
   /// share of the speech model that has arrived, while this screen downloads it
   var coming: Double?
   var speechFailed = false
-  /// the language ("de" or "en") whose translation download did not finish
+  /// the pair ("de->tr", "de->en", "de->fr", "en->de") whose translation download did not finish
   var packFailed = ""
   /// Mender.state
   var mend = ""
 }
 
-enum Act { case safariSettings, youTube, germanPack, englishPack, speechModel }
+enum Act { case safariSettings, youTube, germanPack, germanEnPack, germanFrPack, englishPack, speechModel }
 
 struct Start: View {
   private static let ext = (Bundle.main.bundleIdentifier ?? "") + ".Extension"
@@ -56,7 +56,9 @@ struct Start: View {
       }
       // the system shows its own sheet that asks before it downloads
       .translationTask(download) { session in
-        let asked = session.sourceLanguage?.languageCode?.identifier ?? ""
+        let from = session.sourceLanguage?.languageCode?.identifier ?? ""
+        let to = session.targetLanguage?.languageCode?.identifier ?? ""
+        let asked = "\(from)->\(to)"
         do { try await session.prepareTranslation() } catch { now.packFailed = asked }
         await look()
       }
@@ -64,6 +66,8 @@ struct Start: View {
 
   private func look() async {
     now.german = await Translator.state(from: "de", to: "tr")
+    now.germanEn = await Translator.state(from: "de", to: "en")
+    now.germanFr = await Translator.state(from: "de", to: "fr")
     now.english = await Translator.state(from: "en", to: "de")
     now.speech = await Ear.state("de")
     now.mend = Mender.state
@@ -83,6 +87,8 @@ struct Start: View {
       // an ordinary link would open the YouTube app, where Replik cannot run
       openURL(URL(string: "x-safari-https://m.youtube.com/")!) { done in if !done { openURL(URL(string: "https://m.youtube.com/")!) } }
     case .germanPack: fetchPack("de", "tr")
+    case .germanEnPack: fetchPack("de", "en")
+    case .germanFrPack: fetchPack("de", "fr")
     case .englishPack: fetchPack("en", "de")
     case .speechModel:
       now.speechFailed = false; now.coming = 0
@@ -104,10 +110,9 @@ struct Start: View {
 private func dynamic(_ light: (CGFloat, CGFloat, CGFloat), _ dark: (CGFloat, CGFloat, CGFloat)) -> Color {
   Color(uiColor: UIColor { let c = $0.userInterfaceStyle == .dark ? dark : light; return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1) })
 }
-private let amber = dynamic((0.910, 0.651, 0.137), (0.941, 0.706, 0.231))
-/// amber dark enough to be read as text on a light screen
-private let amberText = dynamic((0.541, 0.353, 0.031), (0.949, 0.725, 0.278))
-private let okText = dynamic((0.082, 0.451, 0.220), (0.345, 0.824, 0.522))
+/// semantic warning color readable on light and dark iOS screens
+private let warnText = dynamic((0.620, 0.400, 0.000), (0.961, 0.773, 0.259))
+private let okText = dynamic((0.082, 0.451, 0.278), (0.373, 0.816, 0.616))
 
 /// The screen's content; it shows what it is told and reports which button was pressed
 struct Sheet: View {
@@ -139,7 +144,7 @@ struct Sheet: View {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 14) {
         Mark()
-        Text("Replik").font(.system(.largeTitle, design: .serif).weight(.bold)).accessibilityAddTraits(.isHeader)
+        Text("Replik").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
       }
       Text("Almanca videoda, filmde ve metinde her kelimeye dokun: anlamını gör, cümlesiyle sakla.")
         .font(.body).foregroundStyle(.secondary).wraps()
@@ -150,9 +155,9 @@ struct Sheet: View {
 
   private var safari: some View {
     Card {
-      Heading(title: Text(headline).font(.system(.title2, design: .serif).weight(.semibold))) {
+      Heading(title: Text(headline).font(.title2.weight(.semibold))) {
         if now.safari == .on { Badge("Açık", "checkmark.circle.fill", okText) }
-        if now.safari == .off { Badge("Kapalı", "exclamationmark.circle.fill", amberText) }
+        if now.safari == .off { Badge("Kapalı", "exclamationmark.circle.fill", warnText) }
       }
       switch now.safari {
       case .asking:
@@ -165,16 +170,17 @@ struct Sheet: View {
         VStack(alignment: .leading, spacing: 10) {
           ForEach(Array(steps.enumerated()), id: \.offset) { i, text in
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-              Text("\(i + 1).").monospacedDigit().foregroundStyle(amberText).fontWeight(.semibold)
+              Text("\(i + 1).").monospacedDigit().foregroundStyle(.secondary).fontWeight(.semibold)
               Text(text).wraps()
             }
             .accessibilityElement(children: .combine)
           }
         }
         if now.canAsk {
-          Button("Safari ayarını aç") { act(.safariSettings) }.buttonStyle(AmberButton()).keyboardShortcut(.defaultAction)
+          Button { act(.safariSettings) } label: { Text("Safari ayarını aç").frame(maxWidth: .infinity) }
+            .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
           note("Ayar sayfası açılmazsa: \(System.path) › Replik")
-          if now.safari == .unknown { Button("YouTube’u Safari’de aç") { act(.youTube) }.buttonStyle(.bordered).controlSize(.large).tint(amberText) }
+          if now.safari == .unknown { Button("YouTube’u Safari’de aç") { act(.youTube) }.buttonStyle(.bordered).controlSize(.large) }
         } else {
           note("Bu iOS sürümünde uygulama, Replik’in açık olup olmadığını göremez. Açtıysan hazırsın.")
           primaryYouTube
@@ -185,7 +191,8 @@ struct Sheet: View {
   }
 
   private var primaryYouTube: some View {
-    Button { act(.youTube) } label: { Label("YouTube’u Safari’de aç", systemImage: "safari") }.buttonStyle(AmberButton()).keyboardShortcut(.defaultAction)
+    Button { act(.youTube) } label: { Label("YouTube’u Safari’de aç", systemImage: "safari").frame(maxWidth: .infinity) }
+      .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
   }
 
   private var headline: String {
@@ -208,11 +215,19 @@ struct Sheet: View {
     VStack(alignment: .leading, spacing: 8) {
       title(now.pad ? "Bu iPad’de" : "Bu iPhone’da")
       Card {
-        translation(now.german, "de", "Almanca → Türkçe çeviri", .germanPack,
+        translation(now.german, "de->tr", "Almanca → Türkçe çeviri", .germanPack,
                     ready: "Türkçe altyazısı olmayan videolar \(onDevice) çevrilir; metin dışarı gönderilmez.",
                     missing: "Bu paket olmadan yalnız videonun kendi Türkçe altyazısı görünür.")
         Divider()
-        translation(now.english, "en", "İngilizce → Almanca çeviri", .englishPack,
+        translation(now.germanEn, "de->en", "Almanca → İngilizce çeviri", .germanEnPack,
+                    ready: "Çeviri dili İngilizce seçildiğinde videolar ve metinler \(onDevice) çevrilir; metin dışarı gönderilmez.",
+                    missing: "Ayarlar’da çeviri dili İngilizce seçiliyse gerekir.")
+        Divider()
+        translation(now.germanFr, "de->fr", "Almanca → Fransızca çeviri", .germanFrPack,
+                    ready: "Çeviri dili Fransızca seçildiğinde videolar ve metinler \(onDevice) çevrilir; metin dışarı gönderilmez.",
+                    missing: "Ayarlar’da çeviri dili Fransızca seçiliyse gerekir.")
+        Divider()
+        translation(now.english, "en->de", "İngilizce → Almanca çeviri", .englishPack,
                     ready: "İngilizce videolara Almanca satır eklenir.",
                     missing: "Yalnız İngilizce videolarda Almanca satır görmek için gerekir.")
         Divider()
@@ -224,12 +239,12 @@ struct Sheet: View {
   }
 
   @ViewBuilder
-  private func translation(_ state: String, _ from: String, _ name: String, _ fetch: Act, ready: String, missing: String) -> some View {
+  private func translation(_ state: String, _ pair: String, _ name: String, _ fetch: Act, ready: String, missing: String) -> some View {
     switch state {
     case "": Part(name, .asking, "")
     case "installed": Part(name, .ready, ready)
     case "supported":
-      Part(name, .missing("İndirilmedi"), now.packFailed == from ? "İndirme tamamlanmadı. İnternet bağlantısını kontrol edip yeniden dene." : missing, button: "Dilleri indir") { act(fetch) }
+      Part(name, .missing("İndirilmedi"), now.packFailed == pair ? "İndirme tamamlanmadı. İnternet bağlantısını kontrol edip yeniden dene." : missing, button: "Dilleri indir") { act(fetch) }
     default: Part(name, .never("Desteklenmiyor"), "Bu \(device) bu çeviriyi yapamıyor. Videonun kendi altyazıları yine görünür.")
     }
   }
@@ -285,20 +300,19 @@ struct Sheet: View {
       } label: {
         title("Safari’de kullanım").frame(minHeight: 44)
       }
-      .tint(amberText)
       if !Self.version.isEmpty { Text("Sürüm \(Self.version)").font(.footnote).foregroundStyle(.secondary) }
     }
   }
 
   private func tip(_ symbol: String, _ text: String) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 10) {
-      Image(systemName: symbol).frame(minWidth: 24).foregroundStyle(amberText).accessibilityHidden(true)
+      Image(systemName: symbol).frame(minWidth: 24).foregroundStyle(.secondary).accessibilityHidden(true)
       Text(text).font(.callout).foregroundStyle(.secondary).wraps()
     }
   }
 
   private func title(_ text: String) -> some View {
-    Text(text).font(.system(.headline, design: .serif)).foregroundStyle(Color.secondary).accessibilityAddTraits(.isHeader)
+    Text(text).font(.headline).foregroundStyle(Color.secondary).accessibilityAddTraits(.isHeader)
   }
 
   private func note(_ text: String) -> some View { Text(text).font(.footnote).foregroundStyle(.secondary).wraps() }
@@ -309,23 +323,15 @@ private extension View {
   func wraps() -> some View { fixedSize(horizontal: false, vertical: true) }
 }
 
-/// The app icon, drawn (the one in the asset catalog cannot be loaded as a picture)
+/// App mark matching the app icon (asset catalog icons cannot be loaded as UIImage).
 private struct Mark: View {
-  private let brass = Color(red: 0.690, green: 0.592, blue: 0.427)
-
   var body: some View {
     ZStack {
-      RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(red: 0.078, green: 0.067, blue: 0.055))
-      Path { p in
-        p.move(to: CGPoint(x: 11, y: 21)); p.addLine(to: CGPoint(x: 11, y: 11)); p.addLine(to: CGPoint(x: 21, y: 11))
-        p.move(to: CGPoint(x: 53, y: 63)); p.addLine(to: CGPoint(x: 63, y: 63)); p.addLine(to: CGPoint(x: 63, y: 53))
-      }
-      .stroke(brass, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-      Circle().fill(Color(red: 0.851, green: 0.365, blue: 0.259)).frame(width: 5.5, height: 5.5).position(x: 60, y: 13.5)
-      VStack(spacing: 4) {
+      RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(red: 0.086, green: 0.094, blue: 0.114))
+      VStack(spacing: 5) {
         // part of a picture, so a fixed size whatever text size is set
-        Text("R").font(.system(size: 37, weight: .bold, design: .serif)).foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902)).frame(height: 35)
-        Capsule().fill(Color(red: 0.941, green: 0.706, blue: 0.231)).frame(width: 34, height: 6)
+        Text("R").font(.system(size: 38, weight: .bold)).foregroundStyle(Color(red: 0.961, green: 0.965, blue: 0.973)).frame(height: 35)
+        Capsule().fill(Color(red: 0.961, green: 0.773, blue: 0.259)).frame(width: 34, height: 6)
       }
       .offset(y: 1)
     }
@@ -384,31 +390,16 @@ private struct Part: View {
         switch state {
         case .asking: ProgressView().accessibilityLabel("Kontrol ediliyor")
         case .ready: Badge("Hazır", "checkmark.circle.fill", okText)
-        case .missing(let word): Badge(word, "arrow.down.circle", amberText)
-        case .off(let word): Badge(word, "exclamationmark.circle", amberText)
+        case .missing(let word): Badge(word, "arrow.down.circle", warnText)
+        case .off(let word): Badge(word, "exclamationmark.circle", warnText)
         case .busy(let word): Badge(word, "clock", .secondary)
         case .never(let word): Badge(word, "minus.circle", .secondary)
         }
       }
       if !text.isEmpty { Text(text).font(.subheadline).foregroundStyle(.secondary).wraps() }
-      if let progress { ProgressView(value: min(max(progress, 0), 1)).tint(amber).accessibilityLabel("\(name) indiriliyor") }
-      if let button { Button(button, action: action).buttonStyle(.bordered).controlSize(.large).tint(amberText).padding(.top, 4).accessibilityLabel("\(button): \(name)") }
+      if let progress { ProgressView(value: min(max(progress, 0), 1)).accessibilityLabel("\(name) indiriliyor") }
+      if let button { Button(button, action: action).buttonStyle(.bordered).controlSize(.large).padding(.top, 4).accessibilityLabel("\(button): \(name)") }
     }
-  }
-}
-
-/// The one thing to press: dark ink on amber, which stays readable in both appearances
-private struct AmberButton: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .font(.headline)
-      .foregroundStyle(Color(red: 0.082, green: 0.071, blue: 0.051))
-      .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity, minHeight: 50)
-      .padding(.horizontal, 12)
-      .background(amber, in: .rect(cornerRadius: 14, style: .continuous))
-      .opacity(configuration.isPressed ? 0.8 : 1)
-      .contentShape(.rect)
   }
 }
 

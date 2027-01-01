@@ -195,24 +195,7 @@
     dark: ['Koyu', 'Koyu görünüm']
   };
   const isDarkNow = t => t === 'dark' || (t !== 'light' && darkMq.matches);
-  const nextTheme = cur => {
-    const t = cur === 'light' || cur === 'dark' ? cur : 'auto';
-    if (t === 'auto') return darkMq.matches ? 'light' : 'dark';
-    if (t === 'light') return darkMq.matches ? 'dark' : 'auto';
-    return darkMq.matches ? 'auto' : 'light';
-  };
-  function themeIcon(mode, size = 17) {
-    if (mode === 'light') return Z.icon('sun', size);
-    if (mode === 'dark') return Z.icon('moon', size);
-    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-    const mk = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true');
-    svg.append(
-      mk('circle', { cx: '12', cy: '12', r: '8.25', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8' }),
-      mk('path', { d: 'M12 3.75a8.25 8.25 0 0 1 0 16.5z', fill: 'currentColor' })
-    );
-    return svg;
-  }
+  const nextTheme = cur => Z.nextTheme(cur, darkMq.matches);
   function quietRing(pct) {
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     const mk = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
@@ -327,7 +310,7 @@
     const next = nextTheme(t);
     btn.title = `Tema: ${THEME_INFO[t][0]} · Değiştir: ${THEME_INFO[next][0]}`;
     btn.setAttribute('aria-label', `Tema: ${THEME_INFO[t][0]}, ${THEME_INFO[next][0]} yap`);
-    btn.replaceChildren(themeIcon(t, 17));
+    btn.replaceChildren(Z.themeIcon(t, 17));
     const seg = document.querySelector('#tercihler [aria-label="Görünüm"] input[value="' + t + '"]');
     if (seg && !seg.checked) seg.checked = true;
   }
@@ -440,10 +423,10 @@
         { id: 'cmd-kitaplik', kind: 'nav', ico: 'book', title: 'Kitaplık', sub: 'Filmler ve çevrimdışı metinler', tag: 'Sayfa', href: '#kitaplik', keys: 'kitaplik cevrimdisi film metin offline oku', run: () => go('kitaplik') },
         { id: 'cmd-kesfet', kind: 'nav', ico: 'compass', title: 'Keşfet', sub: 'Almanca kanallar ve basın seçkisi', tag: 'Sayfa', href: '#kesfet', keys: 'kesfet izle oku youtube kanal basin dergi', run: () => go('kesfet') },
         { id: 'cmd-ayarlar', kind: 'nav', ico: 'gear', title: 'Ayarlar', sub: 'Altyazı, Wortgarten ve veri', tag: 'Sayfa', href: '#ayarlar', keys: 'ayarlar tercihler wortgarten altyazi ceviri', run: () => go('ayarlar') },
-        { id: 'cmd-yenilikler', kind: 'nav', ico: 'spark', title: 'Yenilikler', sub: 'Yeni gelenler ve nasıl kullanılır', tag: 'Sayfa', href: '#yenilikler', keys: 'yenilikler yeni surum nasil kullanilir yardim', run: () => go('yenilikler') },
+        { id: 'cmd-yenilikler', kind: 'nav', ico: 'info', title: 'Yenilikler', sub: 'Yeni gelenler ve nasıl kullanılır', tag: 'Sayfa', href: '#yenilikler', keys: 'yenilikler yeni surum nasil kullanilir yardim', run: () => go('yenilikler') },
         { id: 'cmd-gender', kind: 'act', ico: 'sliders', title: 'Artikel çizgisi aç / kapat', sub: app.S.gender ? 'Şu an açık' : 'Şu an kapalı', tag: app.S.gender ? 'Açık' : 'Kapalı', keys: 'artikel cizgi cinsiyet gender der die das renk alt cizgi', run: () => toggleSetting('gender', 'Artikel çizgisi').catch(app.fail) },
-        { id: 'cmd-marknew', kind: 'act', ico: 'spark', title: 'Yeni kelimeleri işaretle aç / kapat', sub: app.S.markNew ? 'Şu an açık' : 'Şu an kapalı', tag: app.S.markNew ? 'Açık' : 'Kapalı', keys: 'yeni kelime isaretle noktali cizgi marknew bilmedigim', run: () => toggleSetting('markNew', 'Yeni kelimeleri işaretle').catch(app.fail) },
-        { id: 'cmd-theme', kind: 'act', ico: isDarkNow(t) ? 'sun' : 'moon', title: 'Tema değiştir', sub: `${THEME_INFO[t][0]} → ${THEME_INFO[next][0]}`, tag: 'Komut', keys: 'tema acik koyu karanlik aydinlik sistem sinema edebiyat', run: () => cycleTheme().catch(app.fail) },
+        { id: 'cmd-marknew', kind: 'act', ico: 'sliders', title: 'Yeni kelimeleri işaretle aç / kapat', sub: app.S.markNew ? 'Şu an açık' : 'Şu an kapalı', tag: app.S.markNew ? 'Açık' : 'Kapalı', keys: 'yeni kelime isaretle noktali cizgi marknew bilmedigim', run: () => toggleSetting('markNew', 'Yeni kelimeleri işaretle').catch(app.fail) },
+        { id: 'cmd-theme', kind: 'act', ico: isDarkNow(t) ? 'sun' : 'moon', title: 'Tema değiştir', sub: `${THEME_INFO[t][0]} → ${THEME_INFO[next][0]}`, tag: 'Komut', keys: 'tema acik koyu karanlik aydinlik sistem', run: () => cycleTheme().catch(app.fail) },
         { id: 'cmd-json', kind: 'act', ico: 'download', title: 'JSON yedek indir', sub: 'Kelimelerin, repliklerin ve geçmişin', tag: 'Komut', keys: 'yedek indir json disa aktar backup', run: () => app.download('json').catch(app.fail) }
       ];
     }
@@ -697,7 +680,7 @@
     kitaplik: ['Kitaplık', () => Z.viewShelf(app), 'book'],
     kesfet: ['Keşfet', () => Z.viewPlaces(), 'compass'],
     ayarlar: ['Ayarlar', () => Z.viewSetup(app), 'gear'],
-    yenilikler: ['Yenilikler', () => Z.viewNews(app), 'spark']   // reached from Bugün, the settings and the quick search, not a tab
+    yenilikler: ['Yenilikler', () => Z.viewNews(app), 'info']   // reached from Bugün, the settings and the quick search, not a tab
   };
   app.search = () => spotlight.open();
   const navEl = $('nav');

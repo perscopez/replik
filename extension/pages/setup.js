@@ -6,8 +6,13 @@
 
   /* ---------- subtitle preview: one still line, drawn with the player's own styles so the two cannot drift apart ---------- */
   // [shown, dictionary word, class, rank, meaning]: the dictionary's own classes and ranks, so marks and "Bildiğim kelimeler" act as on a video
-  const LINE = [['Die', 'die', 't', 7], ['Sehnsucht', 'Sehnsucht', 'nf', 4690, 'hasret, özlem'], ['nach', 'nach', 'r', 81], ['dem', 'dem', 't', 63],
-    ['Meer', 'Meer', 'nn', 1251, 'deniz, derya'], ['weckt', 'wecken', 'v', 1434, 'uyandırmak'], ['den', 'den', 't', 26], ['Mut', 'Mut', 'nm', 1398, 'cesaret']];
+  const LINE = [['Die', 'die', 't', 7], ['Nachbarin', 'Nachbarin', 'nf', 5025, 'komşu'], ['holt', 'holen', 'v', 214, 'getirmek'], ['das', 'das', 't', 4],
+    ['Brot', 'Brot', 'nn', 1684, 'ekmek'], ['für', 'für', 'r', 38], ['den', 'den', 't', 26], ['Abend', 'Abend', 'nm', 240, 'akşam']];
+  const PREVIEW_TR = {
+    tr: 'Komşu akşam için ekmeği getiriyor.',
+    en: 'The neighbor brings the bread for the evening.',
+    fr: 'La voisine apporte le pain pour le soir.'
+  };
   function subtitlePreview(app) {
     const de = h('div.de', { lang: 'de' }), tr = h('div.tr', { lang: 'tr' }), box = h('div.box', null, de, tr), stage = h('div.stage', null, box);
     const host = h('div', { inert: true }), root = host.attachShadow({ mode: 'open' });
@@ -25,15 +30,17 @@
       box.style.width = Math.ceil(w + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 2 + 'px';
     }
     function update() {
-      const s = app.S, state = { settings: s, saved: { [Z.key('Mut', 'nm')]: 'wait' }, known: {}, garden: {} };
+      const s = app.S, state = { settings: s, saved: { [Z.key('Abend', 'nm')]: 'wait' }, known: {}, garden: {} };
       stage.classList.toggle('top', s.place === 'top');
       host.style.setProperty('--size', s.size || 1);
       de.classList.toggle('melt', s.de !== 'full'); de.classList.toggle('all', s.de === 'hide');
       const words = LINE.map(([t, word, cls, rank]) => h('span', { className: Z.wordClass({ c: [[0]] }, [[word, cls, rank]], state) }, t));
       de.replaceChildren(...words.flatMap((w, i) => i ? [' ', w] : [w]), '.');
+      const toLang = Z.trLang(s);
+      tr.lang = toLang;
       tr.className = 'tr' + (s.tr === 'blur' ? ' blur' : s.tr === 'new' ? ' gl' : '');
       tr.hidden = s.tr === 'hide';
-      if (s.tr !== 'new') tr.textContent = 'Deniz özlemi cesareti uyandırır.';
+      if (s.tr !== 'new') tr.textContent = PREVIEW_TR[toLang] || PREVIEW_TR.tr;
       else tr.replaceChildren(...LINE.filter(([, word, cls, rank, m]) => m && Z.status(state, word, cls, rank) === 'new').slice(0, 4)
         .flatMap(([, word, , , m], i) => [i ? h('i', null, '·') : null, h('b', { lang: 'de' }, word), ' ' + m]).filter(Boolean));
       hug();
@@ -49,7 +56,7 @@
     ['A / S / D', 'Önceki satır, tekrar, sonraki satır'], ['Shift S', 'Satırı yavaş tekrarla'],
     ['L', 'Satırı döngüye al'], ['B', 'Cümleyi repliklerine kaydet'],
     ['Q', 'Her satırın sonunda dur'], ['W', 'Almanca satır: tam, dinleme, gizli'],
-    ['E', 'Türkçe satır: tam, yeniler, bulanık, gizli'], ['[ / ]', 'Altyazıyı 0,5 sn kaydır (Shift ile 2 sn)'],
+    ['E', 'Çeviri satırı: tam, yeniler, bulanık, gizli'], ['[ / ]', 'Altyazıyı 0,5 sn kaydır (Shift ile 2 sn)'],
     ['?', 'Oynatıcıda kısayolları göster'], [isApple ? '⌘K' : 'Ctrl K', 'Replik içinde hızlı arama'],
     ['Esc', 'Açık kartı ya da pencereyi kapat']
   ];
@@ -57,12 +64,12 @@
   /* ---------- search: a row is found by what it shows and by the words someone might type instead ---------- */
   const FIND = {
     wortgarten: 'hesap giriş bağlan senkron eşitle kelime listesi internet',
-    theme: 'tema karanlık koyu açık gece renk mod', on: 'kapat eklenti etkin netflix', foreign: 'dil yabancı', de: 'altyazı dinleme gizle', tr: 'altyazı çeviri gizle bulanık',
+    theme: 'tema karanlık koyu açık gece renk mod', on: 'kapat eklenti etkin netflix', foreign: 'dil yabancı', de: 'altyazı dinleme gizle', tr: 'altyazı çeviri gizle bulanık', trLang: 'çeviri dil türkçe ingilizce fransızca english french',
     size: 'yazı boyu büyüklük büyüt küçült font altyazı', place: 'konum yukarı aşağı', gender: 'renk der die das cinsiyet', sign: 'renk körlüğü der die das cinsiyet', markNew: 'vurgu altını çiz renk',
-    known: 'seviye yeni sayısı', hoverPause: 'durdur fare imleç', autoPause: 'durdur otomatik gölgeleme', slowRate: 'hız yavaşlat', panel: 'yan transkript senkron', follow: 'transkript kaydır',
+    known: 'seviye yeni sayısı', hoverPause: 'durdur fare imleç', autoPause: 'durdur otomatik tekrar', slowRate: 'hız yavaşlat', panel: 'yan transkript senkron', follow: 'transkript kaydır',
     scenes: 'resim görüntü ekran fotoğraf depolama', about: 'çeviri', aboutTr: 'çeviri', keys: 'kısayol tuş', shortcuts: 'kısayol tuş klavye', goal: 'süre gün dakika', voice: 'ses seslendirme telaffuz konuşma', rate: 'ses hız yavaş seslendirme',
     internet: 'internet çevrimdışı bağlantı offline', 'cast-dict': 'sözlük internet', 'cast-ear': 'ses tanıma konuşma internet indir', 'cast-ear2': 'ses tanıma konuşma internet indir',
-    'cast-tr': 'çeviri internet indir', 'cast-en': 'çeviri internet indir', 'cast-mend': 'yapay zeka noktalama büyük harf', 'cast-voice': 'ses seslendirme',
+    'cast-tr': 'çeviri internet indir türkçe', 'cast-de_en': 'çeviri internet indir ingilizce english', 'cast-de_fr': 'çeviri internet indir fransızca french', 'cast-en': 'çeviri internet indir', 'cast-mend': 'yapay zeka noktalama büyük harf', 'cast-voice': 'ses seslendirme',
     sites: 'site engelle kapat her zaman', backup: 'yedek dışa aktar indir dosya export anki csv', restore: 'yedek geri yükle içe aktar dosya import',
     texts: 'transkript depolama', 'texts-wipe': 'sil temizle kaldır transkript depolama', 'stills-wipe': 'sil temizle kaldır resim görüntü ekran fotoğraf depolama',
     sources: 'lisans kaynak wiktionary sözlük'
@@ -237,7 +244,7 @@
       })
     ];
 
-    const switches = [['about', 'YouTube açıklamasında TR düğmesi'], ['aboutTr', 'Açıklamayı kendiliğinden Türkçe aç'], ['texts', 'Video metinlerini kitaplıkta tut']];
+    const switches = [['about', 'YouTube açıklamasında çeviri düğmesi'], ['aboutTr', 'Açıklamayı kendiliğinden çevir'], ['texts', 'Video metinlerini kitaplıkta tut']];
     const controls = switches.map(([k]) => h('input.sw', { type: 'checkbox', role: 'switch', on: { change: e => save({ [k]: e.target.checked }) } }));
     const rows = switches.map(([k, name], i) => h('label.r', { data: { key: k } }, h('span', null, name), controls[i]));
     const syncOffline = () => switches.forEach(([k], i) => { controls[i].checked = !!app.S[k]; if (k === 'aboutTr') controls[i].disabled = !app.S.about; });
@@ -308,7 +315,7 @@
       section('hesap', 'Wortgarten', card(garden)),
       section('oynatici', 'Video ve altyazı', card(
         // the preview stays in sight as long as the rows that change its look are on screen
-        h('div.set-look', null, h('div.set-hold', null, pv.el), group('Görünüm', form(['de', 'tr', 'size', 'place', 'gender', 'sign', 'markNew', 'known']))),
+        h('div.set-look', null, h('div.set-hold', null, pv.el), group('Görünüm', form(['de', 'tr', 'trLang', 'size', 'place', 'gender', 'sign', 'markNew', 'known']))),
         group('Davranış', behaviour),
         Z.hover ? group('Klavye', form(['keys']), h('dl.set-keys', { data: { find: 'shortcuts' } }, SHORTCUTS.map(([k, t]) => h('div', null, h('dt', null, h('kbd', null, k)), h('dd', null, t))))) : null)),
       section('tercihler', 'Görünüm ve okuma', card(form(['theme', 'goal', 'voice', 'rate']))),
@@ -337,7 +344,7 @@
       keys(e) { if (e.key === '/') { e.preventDefault(); finder.input.focus(); } },
       nodes: [
         Z.part.head({ title: 'Ayarlar', kids: finder }),
-        h('div.set-layout', null, side, h('div.set-col', null, none, sections, h('p.neu-more', null, h('a.act', { href: '#yenilikler' }, Z.icon('spark', 16), 'Yenilikler ve nasıl kullanılır'))))
+        h('div.set-layout', null, side, h('div.set-col', null, none, sections, h('p.neu-more', null, h('a.act', { href: '#yenilikler' }, Z.icon('info', 16), 'Yenilikler ve nasıl kullanılır'))))
       ],
       ready() {
         checkCast();

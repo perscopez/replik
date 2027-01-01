@@ -1,20 +1,18 @@
 # Replik
 
-*German, scene by scene, line by line.*
-
-A German learning extension for Safari on macOS, iOS, and iPadOS (formerly **Zeile**; existing saved data and Wortgarten sync carry over seamlessly). Built for Turkish learners of German, with a Turkish interface. Tap any word in a video, local movie, book, or web page to see its Turkish translation, grammatical article, inflections, and meaning in context. Saved words sync to Wortgarten, and favorite lines stay in your notebook alongside their video scenes.
+A Safari extension for Turkish learners of German on macOS, iOS, and iPadOS (formerly **Zeile**; saved data and Wortgarten sync carry over automatically). The interface is in Turkish. Tap or click any word in a video, local movie, saved text, or web page to see its Turkish translation, grammatical article, inflections, and meaning in context. Saved words sync to Wortgarten, and bookmarked lines stay in your notebook with their video stills.
 
 ## Features
 
-- **Videos:** On YouTube and streaming sites, German subtitles and Turkish translations overlay the video alongside a clickable transcript panel. Step line by line, replay slowly, loop lines, or pause automatically at the end of each line. When German subtitles aren't available, existing subtitles are translated on-device. Optionally make YouTube titles and descriptions clickable with Turkish translations.
-- **Local movies:** Open video (`mp4`, `mkv`, `mov`, `webm`) or audio files from disk in the cinema page. Embedded tracks or added `srt`/`vtt` subtitles are used automatically; if none exist, your device transcribes the audio and generates German and Turkish lines locally. Files are never copied or uploaded, so they are simply re-selected each time you open them.
+- **Videos:** On YouTube and web players, German subtitles and translations (Turkish, English, or French) overlay the video alongside a clickable transcript panel. Step line by line, replay slowly, loop lines, or pause at the end of each line. When German subtitles aren't available, existing subtitles are translated on-device. Optionally make YouTube titles and descriptions clickable with on-device translations.
+- **Local movies:** Open video (`mp4`, `mkv`, `mov`, `webm`) or audio files from disk in the local player. Embedded tracks or added `srt`/`vtt` subtitles are used automatically; if none exist, your device transcribes the audio and generates German and translated (Turkish, English, or French) lines locally. Files are never copied or uploaded, so you re-select them each time you open them.
 - **Library (`Kitaplık`):** Paste text, drop `txt`/`srt`/`vtt` files, or save a web page to read offline.
 - **Any web page:** Press `⌥⇧Z` (or tap the extension button › **Sayfayı oku** on iPhone and iPad) to make German words on any page clickable. Select a sentence for its translation and grammar breakdown.
-- **Word card:** Meaning, article, pronunciation, inflections, compound-word breakdown, and sentence explanation. Separable verbs, idioms, and paired conjunctions (`ruft … an`, `entweder … oder`) are linked: tapping one part highlights its partner.
-- **Notebook:** **Today** (`Bugün`), **Scenes** (`Sahneler`), **Words** (`Kelimeler`), **Library** (`Kitaplık`), **Discover** (`Keşfet`), and **Settings** (`Ayarlar`). `⌘K` searches across your saved words, scenes, and 135,000+ dictionary entries. Export vocabulary as Anki decks, CSV, or a printable sheet.
+- **Word card:** Meaning, article, pronunciation, inflections, compound-word breakdown, and sentence grammar notes. Separable verbs, idioms, and paired conjunctions (`ruft … an`, `entweder … oder`) are linked: tapping one part highlights its partner.
+- **Notebook:** **Today** (`Bugün`), **Scenes** (`Sahneler`), **Words** (`Kelimeler`), **Library** (`Kitaplık`), **Discover** (`Keşfet`), and **Settings** (`Ayarlar`). `⌘K` searches across saved words, scenes, and 135,000+ dictionary entries. Export vocabulary as Anki decks, CSV, or a printable sheet.
 - **Offline-first:** Dictionary lookups, grammar analysis, local movies, library, and notebook all work without an internet connection. Apple language packs for on-device translation and speech recognition are downloaded once and shown under Settings › **Çeviri ve çevrimdışı**. Playing online videos still requires an internet connection.
 
-Word underlines carry grammatical and learning cues: blue for *der*, red for *die*, green for *das*, a dotted underline for unseen words, and an amber highlight for saved words.
+Underlines show article and word status: blue for *der*, red for *die*, green for *das*, a dotted underline for unseen words, and a yellow highlight for saved words.
 
 ## Installation
 
@@ -49,7 +47,7 @@ Reload any open video tabs once after installing an update.
 | `B` | Save current sentence to Replik Notebook |
 | `Q` | Pause at the end of every line |
 | `W` | Cycle German subtitle mode: full / listening mode / hidden |
-| `E` | Cycle Turkish subtitle mode: full / new words only / blurred / hidden |
+| `E` | Cycle translation subtitle mode: full / new words only / blurred / hidden |
 | `[` / `]` | Shift subtitles −0.5 s / +0.5 s (`Shift` for ±2 s) |
 | `?` | Toggle keyboard shortcuts overlay on video |
 | `⌘K` or `/` | Quick search on Replik pages |
@@ -58,7 +56,7 @@ Reload any open video tabs once after installing an update.
 ## Privacy & Data
 
 - Word lookup, sentence analysis, subtitle cleanup, and the Replik Notebook run completely on-device. The dictionary is bundled with the extension.
-- Turkish translation and automatic subtitle punctuation use Apple's on-device frameworks; no text leaves your device.
+- On-device translations (German to Turkish, English, or French) and automatic subtitle punctuation use Apple's on-device frameworks; no text leaves your device.
 - If you connect Wortgarten, only the words you save are synced to your account. Your password is never stored; session tokens and video scene frames are excluded from backup files. Both **Replik** and legacy **Zeile** JSON backups can be safely imported.
 - Online subtitle lookup only runs when you initiate it, sending only the title and episode metadata if available.
 

@@ -13,8 +13,8 @@
 .neu-demo { grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
 .neu-how { margin: 48px 0 16px; font: 700 26px/1.25 var(--head); outline: 0; }
 
-/* the subtitle plate, on a screen of its own */
-.neu-screen { position: relative; isolation: isolate; height: 104px; border-radius: 12px; overflow: hidden; background: #12100d; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+/* the subtitle plate, on a dark preview frame */
+.neu-screen { position: relative; isolation: isolate; height: 104px; border-radius: 12px; overflow: hidden; background: #14161a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
 .neu-say { min-height: 2.9em; margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
 .neu-say b { font: 600 15px/1.45 var(--head); color: var(--ink); }
 .neu-say span { display: block; }

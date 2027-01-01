@@ -73,7 +73,7 @@
       if (dead) return;
       st = { ...s, settings: { ...Z.DEFAULTS, ...s.settings } };
       garden = Z.watch(() => st, refresh);
-      Z.send('native').then(r => { if (!dead) st.native = !!(r && r.ok); }, () => {});
+      Z.send('native').then(r => { if (!dead) { st.native = !!(r && r.ok); st.nativeLangs = r && r.translate || null; } }, () => {});
     }).finally(() => { booting = null; });
   }
 
@@ -406,6 +406,9 @@
         change: e => { const n = +e.target.value; rVal.textContent = fmtRate(n); saveSetting({ rate: n }); }
       }
     });
+    const trLangWrap = h('span');
+    const fillTrLang = () => trLangWrap.replaceChildren(Z.choice('Çeviri dili', Z.trLang(st.settings), { tr: 'TR', en: 'EN', fr: 'FR' }, v => saveSetting({ trLang: v })));
+    fillTrLang();
     const themeWrap = h('span');
     const fillTheme = () => themeWrap.replaceChildren(Z.choice('Görünüm', st.settings.theme || 'auto', { auto: 'Sistem', light: 'Açık', dark: 'Koyu' }, v => saveSetting({ theme: v })));
     fillTheme();
@@ -415,6 +418,9 @@
       nSw.checked = !!st.settings.markNew;
       rInp.value = String(clampRate(st.settings.rate));
       rVal.textContent = fmtRate(st.settings.rate);
+      const curLang = Z.trLang(st.settings);
+      const checkedLang = trLangWrap.querySelector('input:checked');
+      if (!checkedLang || checkedLang.value !== curLang) fillTrLang();
       const curTheme = st.settings.theme || 'auto';
       const checked = themeWrap.querySelector('input:checked');
       if (!checked || checked.value !== curTheme) fillTheme();
@@ -425,6 +431,7 @@
         h('label.rset-row', null, h('span', null, 'Artikel çizgisi', h('small', null, 'der · die · das renk çizgisi')), gSw),
         h('label.rset-row', null, h('span', null, 'Yeni kelimeler', h('small', null, 'Noktalı çizgiyle işaretle')), nSw),
         h('label.rset-row', null, h('span', null, 'Okuma hızı'), h('span.range-wrap', null, rInp, rVal)),
+        h('div.rset-row', null, h('span', null, 'Çeviri dili'), trLangWrap),
         h('div.rset-row', null, h('span', null, 'Görünüm'), themeWrap),
         h('div.reader-actions', null, button('Okumayı kapat', stop, 'close'))), 'replik-reader-settings');
     bar();
@@ -453,7 +460,7 @@
     b.disabled = true;
     try {
       await Z.send('shelve', { d: { id: 'sayfa:' + Z.hash(url), kind: 'page', title: page.title || location.hostname, by: location.hostname, url, text, lines: Z.plainLines(text) } });
-      if (on) note('Kitaplıkta — internetsiz de okunur');
+      if (on) note('Kitaplığa eklendi. İnternetsiz de okunur.');
     } catch { if (on) note('Metin kaydedilemedi. Yeniden dene.'); }
     finally { b.disabled = false; }
   }
@@ -502,6 +509,10 @@
     ui.link.setAttribute('aria-pressed', String(linkLock));
     ui.words.hidden = ui.play.hidden = !ok;
     ui.tr.hidden = !ok || !!(Z.readerRoot && doc.querySelector('#tr-switch:not([hidden])')); // the reading page has its own switch
+    const trLabel = Z.trLangName(st?.settings);
+    put(ui.tr, trLabel);
+    ui.tr.title = trLabel;
+    ui.tr.setAttribute('aria-label', trLabel);
     put(ui.words, n ? `${n} yeni` : 'Kelimeler');
     ui.words.setAttribute('aria-label', n ? `Bu sayfada ${n} yeni kelime` : 'Bu sayfadaki kelimeler');
     ui.words.setAttribute('aria-expanded', String(!!list));
@@ -629,13 +640,18 @@
     const r = sel.getRangeAt(0), text = sel.toString().replace(/[\u00AD\u200B]/g, '').replace(/\s+/g, ' ').trim();
     return text && doc.body.contains(r.commonAncestorContainer) ? { r, text, n: (text.match(/\p{L}{2,}/gu) || []).length } : null;
   }
+  const canNative = () => {
+    const l = Z.trLang(st?.settings);
+    if (st?.nativeLangs) return (l === 'tr' ? st.nativeLangs.tr : st.nativeLangs['de_' + l]) === 'installed';
+    return !!st?.native;
+  };
   function offer() {
     const c = on && phase === 'ok' && !card.isOpen && !box ? chosen() : null;
     if (pill) { pill.remove(); pill = null; }
     rail();
     if (!c || c.n < 2 || c.text.length > 1500 || c.r.commonAncestorContainer.parentElement?.closest(EDIT)) return;
     const q = [...c.r.getClientRects()].pop(), o = origin(); if (!q) return;
-    pill = h('button.pill', { type: 'button', on: { mousedown: e => e.preventDefault(), click: () => openBox(c.text, c.r) } }, st.native ? 'Çevir' : 'Kelimeleri göster');
+    pill = h('button.pill', { type: 'button', on: { mousedown: e => e.preventDefault(), click: () => openBox(c.text, c.r) } }, canNative() ? 'Çevir' : 'Kelimeleri göster');
     root.append(pill); rail();
     pill.style.left = Math.max(8, Math.min(doc.documentElement.clientWidth - pill.offsetWidth - 8, q.right - pill.offsetWidth / 2)) - o.left + 'px';
     pill.style.top = (q.bottom + 48 < innerHeight ? q.bottom + 8 : q.top - 44) - o.top + 'px';
@@ -659,8 +675,9 @@
     const kept = r && r.cloneRange(); let at = r && r.getBoundingClientRect();
     if (!at || !at.width) at = new DOMRect(innerWidth / 2, 60, 0, 0);
     closeBox(); card.close(); mount();
+    const toLang = Z.trLang(st?.settings), toName = Z.trLangName(toLang), langKey = toLang === 'tr' ? 'tr' : 'de_' + toLang;
     const real = source(r?.startContainer);
-    const parts = Z.readerSentences(text).map(({ t }) => ({ t, tok: null, source: real })), rows = h('div'), tr = h('div', { 'aria-live': 'polite' }), me = box = h('div.card.box', { role: 'dialog', 'aria-label': 'Almanca metin ve Türkçesi', tabIndex: -1 });
+    const parts = Z.readerSentences(text).map(({ t }) => ({ t, tok: null, source: real })), rows = h('div'), tr = h('div', { 'aria-live': 'polite' }), me = box = h('div.card.box', { role: 'dialog', 'aria-label': `Almanca metin ve ${toName} çevirisi`, tabIndex: -1 });
     me._back = back;
     const ib = (icon, label, f) => h('button.ib', { type: 'button', title: label, 'aria-label': label, on: { click: f } }, Z.icon(icon, 18));
     let trText = '', savedQuoteId = '', savingQuote = false;
@@ -720,30 +737,39 @@
     put(); me.put = put; rail();
     if (back) me.focus({ preventScroll: true });
 
-    const showHint = () => {
+    const showHint = why => {
       if (box !== me || trText || tr.querySelector('.hint')) return;
-      tr.replaceChildren(h('p.hint', null, 'Cihazda çeviri kapalı; aşağıdaki kelimelere tıklayabilirsin.'));
+      const msg = why === 'supported'
+        ? `Almanca–${toName} dil paketi indirilmedi; Replik uygulamasından veya Ayarlar › Çeviri ve çevrimdışı bölümünden indirebilirsin.`
+        : 'Cihazda çeviri kapalı; aşağıdaki kelimelere tıklayabilirsin.';
+      tr.replaceChildren(h('p.hint', null, msg));
       put();
     };
     /* the Mac needs about 0.7 s for a sentence: show each part as soon as it is there */
-    const turkish = async () => {
-      const line = h('p.tr', { lang: 'tr' });
+    const translate = async () => {
+      const line = h('p.tr', { lang: toLang });
       for (let i = 0, all = ''; i < parts.length; i += 2) {
-        const p = parts.slice(i, i + 2), res = await Z.send('translate', { lines: p.map(p => ({ h: Z.hash(p.t), t: p.t })) }).catch(() => null);
+        const p = parts.slice(i, i + 2), res = await Z.send('translate', { from: 'de', to: toLang, lines: p.map(p => ({ h: Z.hash(p.t), t: p.t })) }).catch(() => null);
         if (box !== me) return;
-        if (!res || !res.native) { if (res && res.native === false) st.native = false; showHint(); return; }
+        if (!res || !res.native) {
+          if (res && res.native === false) {
+            if (st.nativeLangs) st.nativeLangs[langKey] = res.why || 'unsupported';
+            else if (toLang === 'tr') st.native = false;
+          }
+          showHint(res?.why); return;
+        }
         all = [all, ...p.map(p => res.tr[Z.hash(p.t)])].filter(Boolean).join(' ');
         if (!all) continue;
         trText = all; copyBtn.hidden = false;
-        if (!line.isConnected) { tr.replaceChildren(h('p.lang', null, 'Türkçesi (otomatik)'), line); tr.style.marginBottom = '10px'; }
+        if (!line.isConnected) { tr.replaceChildren(h('p.lang', null, `${toName} (otomatik)`), line); tr.style.marginBottom = '10px'; }
         line.textContent = all + (i + 2 < parts.length ? ' …' : ''); put();
       }
       if (box !== me) return;
       if (savedQuoteId && trText) Z.send('patchQuote', { id: savedQuoteId, p: { tr: trText } }).catch(() => {});
       if (!trText) showHint();
     };
-    if (st.native === false) showHint();
-    else turkish();
+    if (st.nativeLangs ? st.nativeLangs[langKey] && st.nativeLangs[langKey] !== 'installed' : st.native === false && toLang === 'tr') showHint(st.nativeLangs?.[langKey]);
+    else translate();
     await look_up(parts); if (box !== me) return;
     const one = { tok: rebased(parts), heads };
     me.again = () => {

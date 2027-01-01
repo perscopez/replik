@@ -1,4 +1,4 @@
-/* Replik: Bugün — tonight's programme, resume card, unified day rhythm, recent scenes & videos. */
+/* Replik: Bugün — resume card, listening chart, recent scenes and videos. */
 (function (Z) {
   'use strict';
   const h = Z.h;
@@ -53,7 +53,7 @@
     return { goal: g, maxMin, goalPct, totalSec, bars };
   };
 
-  /** Clean split resume card: pure 16:9 picture (time + progress only) + solid-ground programme info. */
+  /** Split resume card: 16:9 thumbnail with timestamp/progress and last seen line. */
   function resumeCard(v, pic, shelf) {
     const to = link(v, shelf);
     const linkAttrs = to.target ? { href: to.href, target: to.target, rel: to.rel } : { href: to.href };
@@ -147,7 +147,7 @@
               const label = formatBarLabel(b);
               const date = b.day ? new Date(b.day + 'T12:00') : null;
               const wd = b.isToday ? 'Bugün' : (date && !isNaN(date) ? WD.format(date) : '');
-              const cls = (b.isToday ? '.is-now' : b.hitGoal ? '.is-hit' : b.sec > 0 ? '.is-some' : '.is-zero');
+              const cls = b.isToday ? '.is-now' : b.hitGoal ? '.is-hit' : b.sec > 0 ? '' : '.is-zero';
               return h('div.dbar-cell', { role: 'listitem' },
                 h('button.dbar' + cls, {
                   type: 'button',

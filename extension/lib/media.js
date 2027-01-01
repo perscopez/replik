@@ -1,4 +1,4 @@
-/* Zeile: media identity extraction (any streaming/video page -> title, type, season, episode, TMDB/IMDb) and OpenSubtitles candidate ranking. */
+/* Replik: media identity extraction (any video page -> title, type, season, episode, TMDB/IMDb) and OpenSubtitles candidate ranking. */
 (function (Z) {
   'use strict';
 

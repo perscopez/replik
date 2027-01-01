@@ -1,4 +1,4 @@
-/* Zeile universal video probe: stays completely inert on ordinary web pages; asks background to attach Zeile only when a real video player is present. */
+/* Replik universal video probe: stays completely inert on ordinary web pages; asks background to attach only when a real video player is present. */
 (function () {
   'use strict';
   if (window.__zeileProbe || window.__zeileAttached) return;

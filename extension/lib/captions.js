@@ -1,4 +1,4 @@
-/* Zeile: YouTube json3 captions -> readable lines ("units").
+/* Replik: YouTube json3 captions -> readable lines ("units").
    unit = { i, s, e, t, w?: [[start, end, ms]…], sp?: 1 (new speaker), x?: 1 ([Musik] etc.), a, b? (its words, only from Z.mender) } ; times in ms */
 (function (Z) {
   'use strict';
@@ -631,12 +631,14 @@
     return { events };
   };
 
-  /** Best German track, its automatic sibling (when German is human), a human Turkish one, and (when there is no German) the best other track(s) to translate on-device. */
-  Z.pickTracks = function (tracks) {
+  /** Best German track, its automatic sibling (when German is human), a human target-language track (tr/en/fr), and (when there is no German) the best other track(s) to translate on-device. */
+  Z.pickTracks = function (tracks, trLang = 'tr') {
     // Ignore YouTube AI auto-dub ASR tracks that belong to an inactive dubbed audio track (t.dub === 1).
     const usable = (tracks || []).filter(t => t && t.dub !== 1);
     const active = usable.find(t => t.active) || null;
-    const de = usable.filter(t => /^de\b/i.test(t.lang)), tr = usable.filter(t => /^tr\b/i.test(t.lang) && t.kind !== 'asr');
+    const tgt = /^(tr|en|fr)$/i.test(trLang || '') ? trLang.toLowerCase() : 'tr';
+    const tgtRe = new RegExp('^' + tgt + '\\b', 'i');
+    const de = usable.filter(t => /^de\b/i.test(t.lang)), tr = usable.filter(t => tgtRe.test(t.lang) && t.kind !== 'asr');
     const human = de.filter(t => t.kind !== 'asr'), spoken = usable.find(t => t.kind === 'asr')?.lang || '';
     const nonDe = usable.filter(t => t.lang && !/^de\b/i.test(t.lang) && t.lang !== 'und'), humOther = nonDe.filter(t => t.kind !== 'asr');
     const cleanName = t => !/cc|sdh|hörgesch/i.test(t.name || '');
@@ -654,12 +656,13 @@
       if (spRe) add(byLang(humOther, spRe));
       add(byLang(humOther, /^en\b/i));
       add(byLang(humOther, /^tr\b/i));
+      add(byLang(humOther, /^fr\b/i));
       for (const t of humOther) add(t);
       if (spRe) add(byLang(nonDe, spRe));
       for (const t of nonDe) add(t);
     }
     const other = others[0] || null;
-    const trPick = (active && /^tr\b/i.test(active.lang) && active.kind !== 'asr' && active)
+    const trPick = (active && tgtRe.test(active.lang) && active.kind !== 'asr' && active)
       || byNote(tr) || tr.find(cleanName) || tr[0] || null;
     return { de: picked, deAsr, tr: trPick, spoken, other, others };
   };

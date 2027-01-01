@@ -1,4 +1,4 @@
-/* Zeile: reader for the packed dictionary in dict/ (written by tools/dict/build.py). */
+/* Replik: reader for the packed dictionary in dict/ (written by tools/dict/build.py). */
 (function (Z) {
   'use strict';
   const utf8 = new TextDecoder();

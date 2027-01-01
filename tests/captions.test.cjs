@@ -356,6 +356,12 @@ test('pickTracks respects active track, release notes, and fallback others list'
     T('de', 'German 2', { note: 'TV' })
   ]);
   assert.equal(deNote.de.name, 'German 2');
+
+  // Target translation language picks matching human track (tr / en / fr)
+  const multi = [T('de', 'Deutsch'), T('tr', 'Türkçe'), T('en', 'English'), T('fr', 'Français')];
+  assert.equal(Z.pickTracks(multi, 'tr').tr.lang, 'tr');
+  assert.equal(Z.pickTracks(multi, 'en').tr.lang, 'en');
+  assert.equal(Z.pickTracks(multi, 'fr').tr.lang, 'fr');
 });
 
 test('parseVtt repairs double-encoded UTF-8 mojibake without touching valid UTF-8', () => {

@@ -9,8 +9,8 @@
     unsupported: 'Bu cihaz % konuşmayı yazıya dökemiyor. Bunun yerine bir altyazı dosyası (.srt ya da .vtt) ekleyebilirsin.',
     offline: '% ses modeli henüz bu cihazda değil. Bir kez internete bağlanınca iner, sonra hep internetsiz çalışır.',
     model: '% ses modeli hazırlanamadı. Biraz sonra yeniden dene.',
-    pack: 'Almanca–Türkçe çeviri dilleri bu cihazda yüklü değil. Nasıl indirileceği Ayarlar › Çeviri ve çevrimdışı bölümünde yazıyor.',
-    noTr: 'Bu cihaz Almancadan Türkçeye çeviremiyor.',
+    pack: 'Almanca–% çeviri dilleri bu cihazda yüklü değil. Nasıl indirileceği Ayarlar › Çeviri ve çevrimdışı bölümünde yazıyor.',
+    noTr: 'Bu cihaz Almancadan % diline çeviremiyor.',
     failed: 'Cihaz şu an cevap vermiyor. Biraz sonra yeniden dene; yapılan kısım duruyor.'
   };
   /** the Turkish name of a language: 'de' → 'Almanca' */
@@ -42,24 +42,26 @@
     const row = (id, name, does, [state, note = '']) => ({ id, name, does, state, note }), hears = nat.hear || {};
     const pack = (s, langs, instead) => !app ? gone : s === 'installed' ? ['ready'] : s === 'supported' ? ['fetch', `${PACKS()} ${langs} indir. ${instead}`] : ['off', instead];
     return [
-      row('dict', 'Sözlük ve dilbilgisi', 'Anlamı, artikeli, çekimi ve cümlenin yapısını açıklar.', ['ready']),
-      row('ear', 'Dinleyen', 'Kendi filmini ya da ses kaydını dinler, altyazısını çıkarır.', !app ? gone : {
+      row('dict', 'Sözlük ve dilbilgisi', 'Anlam, artikel, çekim ve cümle yapısını açıklar.', ['ready']),
+      row('ear', 'Almanca konuşma tanıma', 'Altyazısız film ve ses kayıtlarını yazıya döker.', !app ? gone : {
         installed: ['ready'], here: ['near', 'Model cihazda; ilk dinlemede devreye girer.'],
         supported: ['fetch', 'Almanca ses modeli bir kez internetle iner. O zamana kadar altyazı dosyası ekleyebilirsin.'],
         downloading: ['loading', 'Almanca ses modeli iniyor.']
       }[hears.de] || ['off', 'Bu cihaz konuşmayı yazıya dökemiyor; altyazı dosyası ekleyebilirsin.']),
-      row('ear2', 'İngilizce dinleyen', 'İngilizce sesli filmi dinler; ikinci çevirmen onu Almancaya çevirir.', !app ? gone : {
+      row('ear2', 'İngilizce konuşma tanıma', 'İngilizce sesli filmi yazıya döker; ardından Almancaya çevrilir.', !app ? gone : {
         installed: ['ready'], here: ['near', 'Model cihazda; ilk dinlemede devreye girer.'],
         supported: ['fetch', 'İngilizce ses modeli bir kez internetle iner. O zamana kadar Almanca altyazı dosyası ekleyebilirsin.'],
         downloading: ['loading', 'İngilizce ses modeli iniyor.']
       }[hears.en] || ['off', 'Bu cihaz İngilizce konuşmayı yazıya dökemiyor; Almanca altyazı dosyası ekleyebilirsin.']),
-      row('tr', 'Çevirmen', 'Satırları Türkçeye çevirir.', pack(t.tr, 'Almanca ve Türkçeyi', 'O zamana kadar kelimelerin Türkçesi sözlükten gelir.')),
-      row('en', 'İkinci çevirmen', 'Yalnız İngilizce altyazısı olan videoya Almanca altyazı hazırlar.', pack(t.en, 'İngilizceyi', 'O zamana kadar yalnız Almanca altyazılı videolar açılır.')),
-      row('mend', 'Düzeltmen', 'Noktasız altyazıya noktalama koyar, kelimenin cümledeki anlamını seçer.', !app ? gone : {
+      row('tr', 'Almanca → Türkçe çeviri', 'Altyazı ve metin satırlarını Türkçeye çevirir.', pack(t.tr, 'Almanca ve Türkçeyi', 'O zamana kadar kelimelerin Türkçesi sözlükten gelir.')),
+      row('de_en', 'Almanca → İngilizce çeviri', 'Çeviri dili İngilizce seçildiğinde satırları İngilizceye çevirir.', pack(t.de_en, 'Almanca ve İngilizceyi', 'Çeviri dili İngilizce seçilmediyse gerekmez.')),
+      row('de_fr', 'Almanca → Fransızca çeviri', 'Çeviri dili Fransızca seçildiğinde satırları Fransızcaya çevirir.', pack(t.de_fr, 'Almanca ve Fransızcayı', 'Çeviri dili Fransızca seçilmediyse gerekmez.')),
+      row('en', 'İngilizce → Almanca çeviri', 'Yalnız İngilizce altyazısı olan videoya Almanca satır ekler.', pack(t.en, 'İngilizceyi', 'O zamana kadar yalnız Almanca altyazılı videolar açılır.')),
+      row('mend', 'Altyazı noktalama (Apple Intelligence)', 'Noktasız otomatik altyazıya noktalama koyar ve bağlamdaki anlamı seçer.', !app ? gone : {
         available: ['ready'], modelNotReady: ['loading', 'Apple Intelligence modeli hazırlanıyor. O zamana kadar kurallar çalışır.'],
         appleIntelligenceNotEnabled: ['fetch', 'Ayarlar’dan Apple Intelligence’ı aç. O zamana kadar kurallar çalışır.']
       }[nat.mend] || ['off', 'Apple Intelligence bu cihazda yok; onun yerine kurallar ve sözlük çalışır.']),
-      row('voice', 'Okuyan', 'Kelimeleri ve cümleleri Almanca okur.', speaks ? ['ready'] : ['fetch', 'Cihazda Almanca ses yok. Sistem ayarlarındaki Seslendirilen İçerik bölümünden bir Almanca ses indir.'])
+      row('voice', 'Almanca sesli okuma', 'Kelimeleri ve cümleleri Almanca seslendirir.', speaks ? ['ready'] : ['fetch', 'Cihazda Almanca ses yok. Sistem ayarlarındaki Seslendirilen İçerik bölümünden bir Almanca ses indir.'])
     ];
   };
 
@@ -140,15 +142,16 @@
 
   /* ---------- translating a whole text ---------- */
   /**
-   * Turkish for the lines [[from, to, German, Turkish]] of a text that have none: first what was translated before, then the device. It takes half a second per line, alone or in company
+   * Translation (tr/en/fr) for the lines [[from, to, German, translation]] of a text that have none: first what was translated before, then the device. It takes half a second per line, alone or in company
    * (measured), so four at a time: that stays far from the time limit. The library gets it as it comes. on({done, all}) → {done, all}. Throws {why}.
    */
-  Z.inTurkish = async function (id, lines, { on = () => {}, signal } = {}) {
+  Z.inTurkish = async function (id, lines, { on = () => {}, signal, to = 'tr' } = {}) {
+    const lang = Z.trLang ? Z.trLang(to) : (to || 'tr');
     const want = lines.filter(l => l && !l[3] && /\p{L}/u.test(l[2])), had = lines.filter(l => l && l[3]).length, all = had + want.length, off = () => signal && signal.aborted;
     let fresh = {}, saved = Date.now(), done = had;
-    const keep = async () => { const tr = fresh; fresh = {}; saved = Date.now(); if (Object.keys(tr).length) await Z.send('shelve', { d: { id, tr } }); };
+    const keep = async () => { const tr = fresh; fresh = {}; saved = Date.now(); if (Object.keys(tr).length) await Z.send('shelve', { d: { id, tr, trLang: lang } }); };
     const ask = async (part, peek) => {
-      const r = await Z.send('translate', { vid: id, peek, lines: part.map(l => ({ h: Z.hash(l[2]), t: l[2] })) }).catch(e => { if (e.kind === 'gone') throw e; return null; });
+      const r = await Z.send('translate', { vid: id, from: 'de', to: lang, peek, lines: part.map(l => ({ h: Z.hash(l[2]), t: l[2] })) }).catch(e => { if (e.kind === 'gone') throw e; return null; });
       for (const l of part) { const h = Z.hash(l[2]), t = r && r.tr && r.tr[h]; if (t && !l[3]) { l[3] = fresh[h] = t; done++; } }
       return r || { native: false, why: 'app' };
     };
@@ -162,14 +165,14 @@
           const r = await ask(part);
           part = part.filter(l => !l[3]);
           if (!part.length || off()) break;
-          if (r.why === 'supported') throw fail('pack');
-          if (r.why === 'unsupported') throw fail('noTr');
+          if (r.why === 'supported') throw fail('pack', lang);
+          if (r.why === 'unsupported') throw fail('noTr', lang);
           why = r.why === 'app' ? 'app' : 'failed';
           if (n < 2) await rest(1000 * (n + 1), signal);
         }
         if (Date.now() - saved > 8000) await keep();
         on({ done, all });
-        if (part.length && !off()) throw fail(why);
+        if (part.length && !off()) throw fail(why, lang);
       }
     } finally { await keep(); }
     return { done, all };

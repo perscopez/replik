@@ -1,4 +1,4 @@
-/* Replik side panel & under-video meter on YouTube and web video players: transcript, word radar, settings. */
+/* Replik side panel & under-video meter on YouTube and web video players: transcript, word list, settings. */
 (function (Z) {
   'use strict';
   const h = Z.h, doc = document;
@@ -381,7 +381,8 @@
     const stamp = r => { const t = Z.clock(r.u.s / 1000); r.t.textContent = t; r.t.setAttribute('aria-label', t + ', buradan oynat'); };
     function row(u) {
       const V = app.V;
-      const r = { i: u.i, u, l: h('div.l', { lang: 'de' }, u.t ? (u.sp ? '– ' : '') + u.t : h('span.x', u.o ? { lang: '' } : null, u.o || '…')), l2: h('div.l2', { lang: 'tr' }) };
+      const toLang = Z.trLang ? Z.trLang(app.st.settings) : 'tr';
+      const r = { i: u.i, u, l: h('div.l', { lang: 'de' }, u.t ? (u.sp ? '– ' : '') + u.t : h('span.x', u.o ? { lang: '' } : null, u.o || '…')), l2: h('div.l2', { lang: toLang }) };
       const isSaved = !!(V && V.quoted && V.quoted.has(u.i));
       r.t = h('button.t', { type: 'button', title: 'Buradan oynat', on: { click: () => jump(r.i) } });
       stamp(r);
@@ -419,11 +420,11 @@
     }
     /** says plainly what a machine wrote */
     const kind = () => {
-      const V = app.V;
-      if (V.from) return V.trKind === 'auto' ? 'Almanca ve Türkçe çeviri otomatik' : 'Almanca çeviri otomatik';
+      const V = app.V, langName = Z.trLangName ? Z.trLangName(V.trLang || app.st.settings) : 'Türkçe';
+      if (V.from) return V.trKind === 'auto' ? `Almanca ve ${langName} çeviri otomatik` : 'Almanca çeviri otomatik';
       const by = [V.asr && 'altyazı', V.marked && 'noktalama', V.trKind === 'auto' && 'çeviri'].filter(Boolean);
       const base = by.length ? by.join(', ').replace(/, (?=[^,]*$)/, ' ve ') + ' otomatik' : '';
-      return [V.extSub && 'Kaynak: OpenSubtitles', base, V.plain ? 'Özgün altyazı' : (V.did || []).length && 'Altyazı temizlendi', V.trWait && 'Türkçe çeviri yeniden denenecek'].filter(Boolean).join(' · ');
+      return [V.extSub && 'Kaynak: OpenSubtitles', base, V.plain ? 'Özgün altyazı' : (V.did || []).length && 'Altyazı temizlendi', V.trWait && `${langName} çeviri yeniden denenecek`].filter(Boolean).join(' · ');
     };
     /** Listening first: the lines still to come do not give themselves away here either. */
     function ear() {
@@ -466,9 +467,9 @@
 
     function turkish(list) {
       if (tab !== 'text' || !rows.length) return;
-      const m = app.st.settings.tr;
+      const m = app.st.settings.tr, toLang = Z.trLang ? Z.trLang(app.V.trLang || app.st.settings) : 'tr';
       foot.textContent = kind(); foot.hidden = isFiltered() || !foot.textContent;
-      for (const i of list) { const r = rows[i]; if (!r) continue; const t = app.V.tr[i] || ''; r.l2.textContent = t; r.l2.hidden = !t || m === 'hide' || m === 'new'; r.l2.classList.toggle('blur', m === 'blur'); }
+      for (const i of list) { const r = rows[i]; if (!r) continue; const t = app.V.tr[i] || ''; r.l2.lang = toLang; r.l2.textContent = t; r.l2.hidden = !t || m === 'hide' || m === 'new'; r.l2.classList.toggle('blur', m === 'blur'); }
     }
 
     view.addEventListener('click', e => {

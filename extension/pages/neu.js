@@ -132,7 +132,7 @@
     const bond = subtitle('bond', hover ? 'İmleci “kommt” üstüne getir.' : '“kommt” kelimesine dokun.', 'Bağlı kelime örneği');
 
     const film = h('div.neu-film', null,
-      Z.part.cover({ src: '../art/cinema.jpg', time: '42:10', p: .4 }),
+      Z.part.cover({ icon: 'film', time: '42:10', p: .4 }),
       h('p', null, h('code', null, 'film.mp4'), ' + ', h('code', null, 'film.de.srt')));
 
     const book = h('button.neu-book', { type: 'button', 'aria-label': 'Örnek metni aç: ' + SAMPLE.title, on: { click: () => Z.openSample(app) } },
@@ -149,7 +149,7 @@
         type: 'button', 'aria-expanded': 'false', 'aria-label': 'Başlığın Almancasını ve Türkçesini göster',
         on: { click() { open.hidden = !open.hidden; de.hidden = !open.hidden; pill.setAttribute('aria-expanded', String(!open.hidden)); } }
       }, 'Türkçe', Z.icon('down', 14));
-      return h('div.neu-video', null, Z.part.cover({ src: '../art/press.jpg', icon: 'play', time: '8:24' }), de, open, pill);
+      return h('div.neu-video', null, Z.part.cover({ icon: 'play', time: '8:24' }), de, open, pill);
     })();
 
     // the real word card, inline: a root of its own that the card does not float in

@@ -1,4 +1,4 @@
-/* While Zeile shows the line, the site's own caption window would only repeat it. */
+/* While Replik shows subtitles, hide the site's own caption window so it does not duplicate them. */
 html[data-zeile] #movie_player .ytp-caption-window-container,
 html[data-zeile] .jwplayer .jw-captions,
 html[data-zeile] .video-js .vjs-text-track-display,

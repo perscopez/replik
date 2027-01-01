@@ -1,4 +1,4 @@
-/* Zeile: optional, on-device YouTube title and description translation. */
+/* Replik: optional, on-device YouTube title and description translation. */
 (function (Z) {
   'use strict';
 
@@ -140,8 +140,11 @@
     unsupported: 'Bu dil cihazda çevrilemiyor.',
     failed: 'Cihaz şu anda çeviremiyor.',
   };
+  const LANG_NAME = { tr: 'Türkçe', en: 'İngilizce', fr: 'Fransızca' };
+  const targetLang = () => (Z.trLang ? Z.trLang(settings) : (settings?.trLang && LANG_NAME[settings.trLang] ? settings.trLang : 'tr'));
+  const targetName = () => LANG_NAME[targetLang()];
   const chunk = 12, cap = new Map(), sections = [];
-  let settings = null, page = null, stamp = '', frame = 0, delay = 0, work = false, float = null, card = null, picked = null;
+  let settings = null, page = null, stamp = '', lastDetail = '', frame = 0, delay = 0, work = false, float = null, card = null, picked = null;
   let knownPath = location.pathname + location.search, writing = 0, write = Promise.resolve();
 
   function host(kind, ...styles) {
@@ -165,17 +168,13 @@
       : /^\/(?:shorts|live)\/([^/]+)/.exec(location.pathname)?.[1] || '';
   }
   const fullscreen = () => doc.fullscreenElement || doc.webkitFullscreenElement || doc.querySelector('video')?.webkitDisplayingFullscreen;
-  function receive(e) {
-    let p; try { p = JSON.parse(e.detail); } catch { return; }
-    if (!p || p.id !== current() || typeof p.title !== 'string') {
-      if (page && page.id !== current()) clear();
-      return;
-    }
+  function buildPage(p) {
     const desc = typeof p.description === 'string' ? p.description.slice(0, 5000) : '';
     const title = p.title.slice(0, 500);
     // A change to the audio hint must not discard an open page with the same inferred language.
     const lang = language(title, desc, p.textLang, p.autoDub ? '' : p.audio);
-    const sig = JSON.stringify([p.id, title, desc, lang]);
+    const to = targetLang();
+    const sig = JSON.stringify([p.id, title, desc, lang, to]);
     if (stamp === sig) return;
     clear();
     stamp = sig;
@@ -184,18 +183,27 @@
       if (!t.trim()) continue;
       const rows = i ? split(t, lang) : [{ k: lang === 'de' ? 'de' : 'other', lc: lang, t, clean: prose(t), parts: parts(t) }];
       const from = !i ? lang : rows.some(r => r.k === 'de') ? 'de' : rows.some(r => r.lc === lang && lang) ? lang : '';
-      if (!from || from === 'tr' || !rows.some(r => r.clean && r.lc === from)) continue;
+      if (!from || from === to || !rows.some(r => r.clean && r.lc === from)) continue;
       sections.push({ i, rows: i ? article(rows, from) : rows, from, page, open: false, manual: null });
     }
     sync();
   }
+  function receive(e) {
+    let p; try { p = JSON.parse(e.detail); } catch { return; }
+    if (!p || p.id !== current() || typeof p.title !== 'string') {
+      if (page && page.id !== current()) { lastDetail = ''; clear(); }
+      return;
+    }
+    lastDetail = e.detail;
+    buildPage(p);
+  }
 
-  function can(from) {
-    const now = Date.now(), prev = cap.get(from);
+  function can(from, to = targetLang()) {
+    const k = from + '>' + to, now = Date.now(), prev = cap.get(k);
     if (prev && now - prev.at < (prev.ok ? 300000 : 15000)) return prev;
     const item = { at: now, ok: false };
-    cap.set(from, item);
-    send('canTranslate', { from, to: 'tr' }).then(r => { item.ok = !!r?.ok; queue(); });
+    cap.set(k, item);
+    send('canTranslate', { from, to }).then(r => { item.ok = !!r?.ok; queue(); });
     return item;
   }
   function anchor(i) {
@@ -269,18 +277,19 @@
     if (s.chip) return;
     s.chip = host('chip');
     s.chip.el.id += '-' + s.i;
+    const name = targetName();
     const label = s.i
-      ? (s.from === 'de' ? 'Açıklamanın Almancasını ve Türkçesini göster' : 'Açıklamanın Türkçesini göster')
-      : (s.from === 'de' ? 'Başlığın Almancasını ve Türkçesini göster' : 'Başlığın Türkçesini göster');
-    s.button = h('button.mt-pill', { type: 'button', title: label, 'aria-label': label, 'aria-expanded': 'false', on: { click: () => toggle(s) } }, 'Türkçe', Z.icon('down', 16));
+      ? (s.from === 'de' ? `Açıklamanın Almancasını ve ${name} çevirisini göster` : `Açıklamanın ${name} çevirisini göster`)
+      : (s.from === 'de' ? `Başlığın Almancasını ve ${name} çevirisini göster` : `Başlığın ${name} çevirisini göster`);
+    s.button = h('button.mt-pill', { type: 'button', title: label, 'aria-label': label, 'aria-expanded': 'false', on: { click: () => toggle(s) } }, name, Z.icon('down', 16));
     s.chip.root.append(s.button);
   }
   function sync() {
-    if (page && page.id !== current()) clear();
+    if (page && page.id !== current()) { lastDetail = ''; clear(); }
     if (!page || !settings) return;
-    const hidden = !settings.about || fullscreen();
+    const hidden = !settings.about || fullscreen(), to = targetLang();
     for (const s of sections) {
-      const a = !hidden && (s.from === 'de' || can(s.from).ok) && anchor(s.i);
+      const a = !hidden && s.from !== to && (s.from === 'de' || can(s.from, to).ok) && anchor(s.i);
       if (!a) { if (s.open) close(s); drop(s); continue; }
       makeChip(s); theme(s.chip.el);
       if (!position(s, a)) { if (s.open) close(s); drop(s); continue; }
@@ -347,7 +356,7 @@
       if (r.tokens) words(s, r, i);
     } else if (s.from === 'de' || r.lc !== s.from) x.append(...r.parts.map(plain));
     if (r.k === 'de' || s.from !== 'de' && r.lc === s.from) {
-      r.out = h('div.mt-tr', { lang: 'tr' }, r.tr || 'Çevriliyor…');
+      r.out = h('div.mt-tr', { lang: targetLang() }, r.tr || 'Çevriliyor…');
       x._row = r; x.classList.add('two'); x.append(r.out); io.observe(x);
     }
     return x;
@@ -442,7 +451,7 @@
     const rev = s.rev, batch = batches(s.rows.filter(eligible))[0];
     const keys = new Map(batch.map(r => [r, Z.hash(r.clean)]));
     const alive = () => s.open && s.rev === rev && sections.includes(s);
-    const request = (rows, peek) => send('translate', { vid: s.page.id, from: s.from, to: 'tr', peek, lines: rows.map(r => ({ h: keys.get(r), t: r.clean })) });
+    const request = (rows, peek) => send('translate', { vid: s.page.id, from: s.from, to: targetLang(), peek, lines: rows.map(r => ({ h: keys.get(r), t: r.clean })) });
     const put = res => {
       for (const r of batch) if (res?.tr?.[keys.get(r)]) {
         r.tr = res.tr[keys.get(r)]; if (r.out) r.out.textContent = r.tr;
@@ -491,16 +500,28 @@
 
   const update = (ch, area) => {
     if (area !== 'local' || !ch.settings) return;
+    const prevLang = targetLang();
     const next = { ...Z.DEFAULTS, ...ch.settings.newValue };
     if (writing && settings) next.aboutTr = settings.aboutTr;
     if (!settings || next.aboutTr !== settings.aboutTr) {
       for (const s of sections) s.manual = null;
     }
-    settings = next; sync();
+    settings = next;
+    if (lastDetail && targetLang() !== prevLang) {
+      try { buildPage(JSON.parse(lastDetail)); return; } catch {}
+    }
+    sync();
   };
   browser.storage.onChanged.addListener(update);
   browser.storage.local.get('settings').then(v => {
-    if (!sig.aborted && !settings) { settings = { ...Z.DEFAULTS, ...v.settings }; sync(); }
+    if (!sig.aborted && !settings) {
+      const prevLang = targetLang();
+      settings = { ...Z.DEFAULTS, ...v.settings };
+      if (lastDetail && targetLang() !== prevLang) {
+        try { buildPage(JSON.parse(lastDetail)); return; } catch {}
+      }
+      sync();
+    }
   }).catch(() => {});
   let left = () => {};
   const end = () => {

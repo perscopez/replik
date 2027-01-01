@@ -156,6 +156,9 @@
   Z.exampleLink = x => x && x.url ? x.url + (x.t != null && /[?&]v=/.test(x.url) ? '&t=' + Math.max(0, Math.floor(x.t)) + 's' : '') : '';
 
   Z.LANG = { t: 'Türkçe', e: 'İngilizce', d: 'Almanca' };
+  Z.TR_LANGS = { tr: 'Türkçe', en: 'İngilizce', fr: 'Fransızca' };
+  Z.trLang = s => { const l = s && typeof s === 'object' ? s.trLang : s; return typeof l === 'string' && Object.hasOwn(Z.TR_LANGS, l) ? l : 'tr'; };
+  Z.trLangName = s => Z.TR_LANGS[Z.trLang(s)];
   Z.SOURCE = { d: 'de.wiktionary.org', t: 'tr.wiktionary.org', e: 'en.wiktionary.org', w: 'wikdict.com', o: 'Wortgarten listen', z: 'Replik (elle yazıldı)' };
 
   Z.fold = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ß/g, 'ss');
@@ -167,7 +170,7 @@
   /** de: how much of the German line is written: 'full' · 'new' known words melt into a thin line · 'hide' all of them do.
       sign: r e s in front of nouns, for whoever cannot rely on colours. theme: 'auto' | 'light' | 'dark'. sites: {host: 'always'|'off'} */
   Z.DEFAULTS = {
-    on: true, foreign: true, mend: true, de: 'full', tr: 'show', gender: true, sign: false, markNew: true, follow: true, autoPause: false, hoverPause: true, panel: true, scenes: true, texts: true, about: true, aboutTr: false,
+    on: true, foreign: true, mend: true, de: 'full', tr: 'show', trLang: 'tr', gender: true, sign: false, markNew: true, follow: true, autoPause: false, hoverPause: true, panel: true, scenes: true, texts: true, about: true, aboutTr: false,
     size: 1, place: 'bottom', known: 1500, goal: 20, keys: true, voice: '', rate: 0.9, slowRate: 0.75, theme: 'auto', sites: {}
   };
 
@@ -214,13 +217,13 @@
     film: 'M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z',
     book: 'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
     link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
-    speed: 'M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z',
     sliders: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
     gear: 'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zm8.500 5.100v-3.200l-2.300-.6-.6-1.400 1.200-2.100-2.300-2.300-2.100 1.200-1.400-.6L12.400 2.300H9.600L9 4.600l-1.400.6-2.100-1.200-2.300 2.300 1.200 2.100-.6 1.400-2.300.6v3.200l2.300.6.6 1.400-1.200 2.100 2.300 2.300 2.100-1.200 1.400.6.6 2.300h3.200l.6-2.300 1.400-.6 2.100 1.200 2.300-2.300-1.200-2.100.6-1.400z',
     sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM1 11h3v2H1v-2zm19 0h3v2h-3v-2zM3.51 4.93l1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zm13.44 13.44l1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zm2.12-14.86l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12zM5.63 16.95l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12z',
     moon: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z',
     download: 'M5 20h14v-2H5v2zM11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3z',
-    spark: 'M10 4.5Q10 12.5 18 12.5Q10 12.5 10 20.5Q10 12.5 2 12.5Q10 12.5 10 4.5zM18.5 2.5Q18.5 6 22 6Q18.5 6 18.5 9.5Q18.5 6 15 6Q18.5 6 18.5 2.5z',
+    list: 'M4 6h16v2H4zm0 5h12v2H4zm0 5h16v2H4z',
+    translate: 'M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7 1.62-4.33L19.12 17h-3.24z',
     filter: 'M3 4h18v2l-7 8v6l-4-2v-4L3 6V4z',
     more: 'M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
     home: 'M12 5.700l5 4.500V18h-2v-6H9v6H7v-7.800l5-4.500M12 3 2 12h3v8h6v-6h2v6h6v-8h3z',
@@ -231,36 +234,48 @@
     audio: 'M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z',
     undo: 'M12.500 8c-2.650 0-5.050.990-6.900 2.600L2 7v9h9l-3.620-3.620A8 8 0 0 1 20.100 16l2.370-.780A10.500 10.500 0 0 0 12.500 8z',
     edit: 'M3 17.250V21h3.750L17.810 9.940l-3.750-3.750L3 17.250zM20.710 7.040a1 1 0 0 0 0-1.410l-2.340-2.340a1 1 0 0 0-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830z',
-    command: 'M10 8h4V6a4 4 0 1 1 4 4h-2v4h2a4 4 0 1 1-4 4v-2h-4v2a4 4 0 1 1-4-4h2v-4H6a4 4 0 1 1 4-4v2zm0 2v4h4v-4h-4zM8 8V6a2 2 0 1 0-2 2h2zm8 0h2a2 2 0 1 0-2-2v2zm0 8v2a2 2 0 1 0 2-2h-2zm-8 0H6a2 2 0 1 0 2 2v-2z',
     slow: 'M10 7.5v9l6-4.5-6-4.5zM11 4.07V2.05c-2.01.2-3.84 1-5.32 2.21L7.1 5.69c1.11-.86 2.44-1.44 3.9-1.62zM5.69 7.1L4.26 5.68C3.05 7.16 2.25 8.99 2.05 11h2.02c.18-1.46.76-2.79 1.62-3.9zM4.07 13H2.05c.2 2.01 1 3.84 2.21 5.32l1.43-1.43c-.86-1.1-1.44-2.43-1.62-3.89zm1.61 6.74C7.16 20.95 9 21.75 11 21.95v-2.02c-1.46-.18-2.79-.76-3.9-1.62l-1.42 1.43zM22 12c0 5.16-3.92 9.42-8.95 9.95v-2.02C16.97 19.41 20 16.05 20 12s-3.03-7.41-6.95-7.93V2.05C18.08 2.58 22 6.84 22 12z'
   };
   Z.icon = function (name, size = 18) {
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true');
-    if (name === 'help') {
+    if (name === 'help' || name === 'contrast') {
       const mk = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
-      svg.append(
-        mk('circle', { cx: '12', cy: '12', r: '9.25', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75' }),
-        mk('path', { d: 'M9.35 9.35a2.65 2.65 0 1 1 3.72 2.42c-.7.33-1.07.88-1.07 1.63v.5', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
-        mk('circle', { cx: '12', cy: '17.15', r: '1.05', fill: 'currentColor' })
-      );
+      if (name === 'contrast') {
+        svg.append(
+          mk('circle', { cx: '12', cy: '12', r: '8.25', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8' }),
+          mk('path', { d: 'M12 3.75a8.25 8.25 0 0 1 0 16.5z', fill: 'currentColor' })
+        );
+      } else {
+        svg.append(
+          mk('circle', { cx: '12', cy: '12', r: '9.25', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75' }),
+          mk('path', { d: 'M9.35 9.35a2.65 2.65 0 1 1 3.72 2.42c-.7.33-1.07.88-1.07 1.63v.5', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+          mk('circle', { cx: '12', cy: '17.15', r: '1.05', fill: 'currentColor' })
+        );
+      }
       return svg;
     }
     const p = document.createElementNS(ns, 'path');
     p.setAttribute('d', ICONS[name] || ICONS.play); p.setAttribute('fill', 'currentColor'); svg.append(p); return svg;
   };
-  /** Replik cinema-aperture + projector-amber cue emblem (inline SVG, crisp at every size). */
+  Z.nextTheme = function (cur, dark) {
+    const t = cur === 'light' || cur === 'dark' ? cur : 'auto';
+    if (t === 'auto') return dark ? 'light' : 'dark';
+    if (t === 'light') return dark ? 'dark' : 'auto';
+    return dark ? 'auto' : 'light';
+  };
+  Z.themeIcon = (mode, size = 17) => Z.icon(mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'contrast', size);
+
+  /** Inline SVG mark matching the app icon. */
   Z.brandMark = function (size = 20) {
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     const el = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('class', 'rmark');
     svg.append(
-      el('rect', { x: '1', y: '1', width: '22', height: '22', rx: '6', fill: '#171410', stroke: 'rgba(240,180,59,0.34)', 'stroke-width': '1' }),
-      el('path', { d: 'M5 9.2V5.8A.8.8 0 0 1 5.8 5h3.4M19 14.8v3.4a.8.8 0 0 1-.8.8h-3.4', fill: 'none', stroke: '#DFC186', 'stroke-width': '1.4', 'stroke-linecap': 'round', opacity: '0.82' }),
-      el('circle', { cx: '18.2', cy: '5.9', r: '1.15', fill: '#E0624A' }),
-      el('path', { d: 'M8.5 14.4V7.6h3.4c1.6 0 2.6.78 2.6 2.05 0 .95-.52 1.62-1.42 1.9l1.82 2.85h-2.1l-1.58-2.55h-.92v2.55H8.5zm1.8-4.05h1.35c.68 0 1.08-.3 1.08-.86 0-.54-.4-.84-1.08-.84H10.3v1.7z', fill: '#F5F0E6' }),
-      el('rect', { x: '6.5', y: '17.2', width: '11', height: '2.2', rx: '1.1', fill: '#F0B43B' })
+      el('rect', { x: '1', y: '1', width: '22', height: '22', rx: '6', fill: '#16181d' }),
+      el('path', { d: 'M8.2 14.4V6.6h3.8c1.8 0 2.9.88 2.9 2.3 0 1.05-.58 1.8-1.56 2.12l1.96 3.38h-2.25l-1.7-3.02h-1.15v3.02H8.2zm2-4.55h1.52c.78 0 1.24-.34 1.24-.98 0-.62-.46-.96-1.24-.96H10.2v1.94z', fill: '#f5f6f8' }),
+      el('rect', { x: '6.2', y: '17.2', width: '11.6', height: '2.3', rx: '1.15', fill: '#f5c542' })
     );
     return svg;
   };
@@ -311,7 +326,7 @@
       const host = Z.h('div', { id: 'zeile-reload', style: { all: 'initial', position: 'fixed', inset: 'auto 12px 12px', 'z-index': '2147483647', 'pointer-events': 'none' } });
       const root = host.attachShadow({ mode: 'open' });
       const button = Z.h('button', { type: 'button', on: { click: () => location.reload() }, style: { font: 'inherit', cursor: 'pointer', padding: '6px 10px' } }, 'Sayfayı yenile.');
-      root.append(Z.h('div', { role: 'status', style: { width: 'fit-content', 'max-width': '100%', margin: 'auto', display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px', padding: '8px 12px', 'border-radius': '10px', border: '1px solid #827661', background: 'Canvas', color: 'CanvasText', font: '14px system-ui', 'pointer-events': 'auto', 'color-scheme': 'light dark' } }, staleText, button));
+      root.append(Z.h('div', { role: 'status', style: { width: 'fit-content', 'max-width': '100%', margin: 'auto', display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px', padding: '8px 12px', 'border-radius': '10px', border: '1px solid #646b77', background: 'Canvas', color: 'CanvasText', font: '14px system-ui', 'pointer-events': 'auto', 'color-scheme': 'light dark' } }, staleText, button));
       doc.body.append(host);
     };
     if (doc.body) show();

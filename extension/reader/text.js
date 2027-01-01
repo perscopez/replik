@@ -1,4 +1,4 @@
-/* Zeile: finds the German text of a web page and cuts it into sentences. Draws nothing. */
+/* Replik: finds the German text of a web page and cuts it into sentences. Draws nothing. */
 (function (Z) {
   'use strict';
 

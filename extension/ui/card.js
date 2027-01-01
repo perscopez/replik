@@ -1,4 +1,4 @@
-/* Replik: editorial word card, shared by video overlays, web reader, popup and dashboard. All text enters as text nodes. */
+/* Replik: word card, shared by video overlays, web reader, popup and dashboard. All text enters as text nodes. */
 (function (Z) {
   'use strict';
   const h = Z.h;
@@ -77,7 +77,7 @@
     };
   };
 
-  /** der / die / das in editorial ink, always spelled out: colour is never the only sign */
+  /** der / die / das always spelled out so colour is never the only cue */
   Z.title = function (w, cls, sich) {
     const g = Z.genders(cls);
     if (cls === 'n') return ['die ' + w, h('small', null, ' (çoğul)')];
@@ -120,17 +120,13 @@
 
   function explainWhy(why) {
     const w = String(why || '').trim();
-    if (!w) return 'Cihaz içi açıklama bu cihazda kullanılamıyor.';
-    if (/^(?:off|disabled|not_enabled|notEnabled)$/i.test(w) || /not enabled|açık değil/i.test(w)) return 'Apple Intelligence açık değil.';
-    if (/^(?:unsupported|unavailable|no_model|noModel|no_native|noNative|mac_only)$/i.test(w) || /not eligible|not available|destekle/i.test(w)) return 'Cihaz içi açıklama bu cihazda kullanılamıyor.';
-    if (/^(?:busy|downloading|model_not_ready|notReady)$/i.test(w)) return 'Cihaz içi dil modeli hazırlanıyor, birazdan tekrar dene.';
-    if (/^(?:empty|no_notes)$/i.test(w)) return 'Bu cümle için yapısal not üretilemedi.';
     if (/^input$/i.test(w)) return 'Bu cümle analiz için çok kısa.';
+    if (/^(?:empty|no_notes)$/i.test(w)) return 'Bu cümle için dilbilgisi notu bulunamadı.';
     if (/[çğıöşüÇĞİÖŞÜ]/.test(w)) return w;
-    return 'Cihaz içi açıklama bu cihazda kullanılamıyor.';
+    return 'Cümle yapısı açılamadı.';
   }
 
-  /** On-demand on-device Apple Intelligence German→Turkish sentence structure breakdown (zero cloud calls). */
+  /** On-demand offline German→Turkish grammar breakdown (uses deterministic rules in lib/grammar.js). */
   Z.makeExplain = function ({ getText, getTr, onChange, alive = () => true }) {
     let state = 'idle', open = false;
     const panel = h('div.explain-box', { hidden: true, role: 'region', 'aria-label': 'Cümle yapısı' });
@@ -175,7 +171,7 @@
             if (notes.length) {
               state = 'done';
               panel.replaceChildren(
-                h('div.explain-hd', null, Z.icon('spark', 13), h('span', null, 'Cümle yapısı'), h('small', null, 'Cihaz içi')),
+                h('div.explain-hd', null, Z.icon('list', 13), h('span', null, 'Cümle yapısı')),
                 h('ul.explain-list', null, notes.map(n => {
                   const m = /^([^:]{2,24}):\s+(.+)$/.exec(n);
                   return h('li', { lang: 'tr' }, m ? [h('b', null, m[1] + ': '), m[2]] : n);
@@ -197,7 +193,7 @@
           }
         }
       }
-    }, Z.icon('spark', 14), h('span', null, 'Cümleyi açıkla'));
+    }, Z.icon('list', 14), h('span', null, 'Cümleyi açıkla'));
     return h('div.explain-wrap', null, btn, panel);
   };
 
@@ -216,13 +212,14 @@
     return [main, [...new Set([gloss !== hd[4] && gloss, ...tr].filter(m => m && m !== main))]];
   }
 
-  function meaning(d, req, i = -1, src = '') {
+  function meaning(d, req, i = -1, src = '', trLang = 'tr') {
     const [main, rest] = meaningList(d, req, i), en = d.e.en || [], def = (d.e.s || []).find(s => s.d);
     return [
       main ? h('p.tr', { lang: 'tr' }, main) : [
         h('p.caption', null, 'Türkçesi sözlükte yok'),
         en.length ? h('p.tr', { lang: 'en' }, en.join(' · ')) : def ? h('p.tr', { lang: 'de' }, def.d) : null
       ],
+      trLang === 'en' && main && en.length ? h('p.more', { lang: 'en' }, 'İngilizce: ' + en.join(' · ')) : null,
       src ? h('p.caption', null, src) : null,
       rest.length ? h('p.more', { lang: 'tr' }, rest.join(' · ')) : null
     ].flat().filter(Boolean);
@@ -347,7 +344,9 @@
       h('div.top-head', null, h('h2.grow', { lang: 'de' }, title), ...actions, closer()), meta);
     const out = (label, url, form) => h('a', { href: url + encodeURIComponent(form), target: '_blank', rel: 'noopener noreferrer' }, label);
     const scroll = (...kids) => h('div.scroll', null, kids);
-    const sentence = ex => ex?.de ? h('div.ex', null, Z.marked(ex, 'p'), ex.tr ? h('p', { lang: 'tr' }, ex.tr) : null) : null;
+    const trLang = () => (Z.trLang ? Z.trLang(settings?.()) : 'tr');
+    const trName = () => (Z.trLangName ? Z.trLangName(settings?.()) : 'Türkçe');
+    const sentence = ex => ex?.de ? h('div.ex', null, Z.marked(ex, 'p'), ex.tr ? h('p', { lang: trLang() }, ex.tr) : null) : null;
 
     function unknown(req, back, my) {
       const act = { go: o => show({ id: o.id, form: o.h[0], ex: req.ex, pic: req.pic, i: -1 }, { label: req.form, go: () => show(req, back) }) };
@@ -367,19 +366,20 @@
         const found = list.filter(o => o.h[0].toLocaleLowerCase('de') !== base.toLocaleLowerCase('de') && o.h[0].toLocaleLowerCase('de').startsWith(prefix.toLocaleLowerCase('de'))).slice(0, 3);
         if (found.length) options.append(h('h3', null, 'Benzer kelimeler'), h('div.chips', null, found.map(o => chip(o, act))));
       }).catch(() => {});
-      Z.send('canTranslate', { from: 'de', to: 'tr' }).then(r => {
+      const toLang = trLang(), toName = trName();
+      Z.send('canTranslate', { from: 'de', to: toLang }).then(r => {
         if (my !== seq || !r?.ok) return;
-        const ans = h('p.more', { role: 'status' });
+        const ans = h('p.more', { role: 'status', lang: toLang });
         const btn = h('button.act', { type: 'button', on: { click: async () => {
           btn.disabled = true;
           ans.textContent = 'Çevriliyor…';
           try {
-            const r = await Z.send('translate', { lines: [{ h: 'word', t: word }] });
-            ans.textContent = r.tr?.word || 'Türkçesi çevrilemedi. Yeniden dene.';
+            const r = await Z.send('translate', { from: 'de', to: toLang, lines: [{ h: 'word', t: word }] });
+            ans.textContent = r.tr?.word || `${toName} çevrilemedi. Yeniden dene.`;
             if (r.tr?.word) btn.hidden = true;
-          } catch { ans.textContent = 'Türkçesi çevrilemedi. Yeniden dene.'; }
+          } catch { ans.textContent = `${toName} çevrilemedi. Yeniden dene.`; }
           finally { btn.disabled = false; }
-        } } }, 'Türkçesini cihazda çevir');
+        } } }, toLang === 'tr' ? 'Türkçesini cihazda çevir' : `${toName} çevir (cihazda)`);
         tools.replaceChildren(btn, ans);
       }).catch(() => {});
     }
@@ -426,10 +426,11 @@
       const explainEl = ex && ex.de && ex.de.trim().split(/\s+/).length >= 3
         ? Z.makeExplain({ getText: () => ex.de, getTr: () => ex.tr || '', onChange: put, alive: () => my === seq })
         : null;
+      const toLang = trLang();
       const details = body(d, req, act, settings, explainEl), meanings = d.e.tr || [], bonds = req.bonds || [];
-      const sense = ex?.tr && Z.fit ? Z.fit(meanings, ex.tr) : -1;
+      const sense = toLang === 'tr' && ex?.tr && Z.fit ? Z.fit(meanings, ex.tr) : -1;
       const src = (by = '') => by === 'ki' ? 'Cihazdaki modelin tahmini' : ex?.trAuto ? 'Cihaz çevirisine göre' : 'Türkçe cümleye göre';
-      const senses = h('div.senses', null, meaning(d, req, sense, sense >= 0 ? src() : ''));
+      const senses = h('div.senses', null, meaning(d, req, sense, sense >= 0 ? src() : '', toLang));
       const extra = h('div'), forms = headForms(d.e, hd[1]), shown = h('div.foot-space', null, foot(d, req));
       frame(top(Z.title(hd[0], hd[1], d.e.rx === 2), back, [speakBtn],
         h('div.head-meta', null, h('p.caption', null, [Z.POS[hd[1][0]], d.e.ipa ? '[' + d.e.ipa + ']' : '', d.e.rx === 1 ? 'sich ile de' : ''].filter(Boolean).join(' · ')),
@@ -438,9 +439,26 @@
           sentence(ex), shown, fold('Daha fazla', h('div.card-tools', null, slowBtn, copyBtn), ...details.more, heardAgain(d), extra)));
       scene(d, req, settings).then(was => { if (was && my === seq) extra.append(was); }).catch(() => {});
 
+      if (toLang === 'fr') {
+        Z.send('canTranslate', { from: 'de', to: 'fr' }).then(r => {
+          if (my !== seq || !r?.ok) return;
+          const out = h('p.more', { role: 'status', lang: 'fr' });
+          const frBtn = h('button.act.bare.small', { type: 'button', style: { 'margin-top': '6px' }, on: { click: async () => {
+            frBtn.disabled = true; out.textContent = 'Çevriliyor…';
+            try {
+              const res = await Z.send('translate', { from: 'de', to: 'fr', lines: [{ h: 'w', t: fullWord }] });
+              out.textContent = res.tr?.w ? 'Fransızca: ' + res.tr.w : 'Fransızca çevrilemedi.';
+              if (res.tr?.w) frBtn.hidden = true;
+            } catch { out.textContent = 'Fransızca çevrilemedi.'; }
+            finally { frBtn.disabled = false; put(); }
+          } } }, 'Fransızca çevir');
+          senses.append(frBtn, out); put();
+        }).catch(() => {});
+      }
+
       if (sense < 0 && req.i >= 0 && ex?.de && meanings.length > 1 && !d.e.made && !bonds.some(b => b.k === 'phrase' && b.g)) {
-        Z.send('sense', { id: req.id, text: ex.de, tr: ex.tr || '' }).then(r => {
-          if (my === seq && meanings[r.i]) senses.replaceChildren(...meaning(d, req, r.i, src(r.by)));
+        Z.send('sense', { id: req.id, text: ex.de, tr: toLang === 'tr' ? (ex.tr || '') : '' }).then(r => {
+          if (my === seq && meanings[r.i]) senses.replaceChildren(...meaning(d, req, r.i, src(r.by), toLang));
         }).catch(() => {});
       }
       again = async () => {
@@ -657,16 +675,17 @@
     ['foreign', 'sw', 'Sesi Almanca olmasa da aç', 'Kapalıysa böyle videolarda önce sorar'],
     ['mend', 'sw', 'Altyazıyı yapay zekâyla düzelt', 'Noktasız otomatik altyazıya nokta ve büyük harf; kelimeler değişmez'],
     ['de', 'sel', 'Almanca satır', 'Kapalı kelimeler durunca ya da üzerine gelince açılır', { full: 'Tam', new: 'Yeniler', hide: 'Gizli' }],
-    ['tr', 'sel', 'Türkçe satır', 'Önce videonun kendi Türkçe altyazısı', { show: 'Tam', new: 'Yeniler', blur: 'Bulanık', hide: 'Gizli' }],
+    ['tr', 'sel', 'Çeviri satırı', 'Önce videonun kendi altyazısı', { show: 'Tam', new: 'Yeniler', blur: 'Bulanık', hide: 'Gizli' }],
+    ['trLang', 'sel', 'Çeviri dili', 'Almanca cümle ve satır çevirisi', { tr: 'Türkçe', en: 'İngilizce', fr: 'Fransızca' }],
     ['size', 'range', 'Yazı boyutu', '', [.7, 1.6, .05]],
     ['place', 'sel', 'Altyazının yeri', '', { bottom: 'Altta', top: 'Üstte' }],
-    ['gender', 'sw', 'Artikel çizgisi', 'der Prusya mavisi, die karmin kırmızı, das çam yeşili'],
+    ['gender', 'sw', 'Artikel çizgisi', 'der mavi, die kırmızı, das yeşil'],
     ['sign', 'sw', 'Artikel harfi', 'İsmin başında r (der), e (die), s (das): renge bakmadan da okunur'],
     ['markNew', 'sw', 'Yeni kelimeleri işaretle', 'Noktalı çizgi'],
     ['hoverPause', 'sw', 'Üzerine gelince dur', 'Ayrılınca kaldığı yerden devam eder'],
-    ['autoPause', 'sw', 'Her satırın sonunda dur', Z.hover ? 'Gölgeleme için (Q)' : 'Tekrar etmek için'],
+    ['autoPause', 'sw', 'Her satırın sonunda dur', Z.hover ? 'Tekrar etmek için (Q)' : 'Tekrar etmek için'],
     ['slowRate', 'sel', 'Yavaş tekrar hızı', 'Shift+S ya da yavaş tekrar düğmesi', { 0.65: '0,65×', 0.75: '0,75×', 0.85: '0,85×' }],
-    ['panel', 'sw', 'Metin paneli', 'Videonun metni, kelime radarı ve senkron araçları'],
+    ['panel', 'sw', 'Metin paneli', 'Videonun metni, kelime listesi ve zaman ayarı'],
     ['follow', 'sw', 'Metin paneli otomatik takip', 'Konuşulan satırı ortada tutar'],
     ['scenes', 'sw', 'Sahne karelerini sakla', 'Kelime ve replik kaydettiğin an; yalnız bu cihazda'],
     ['keys', 'sw', 'Klavye kısayolları', ''],
@@ -675,7 +694,7 @@
     ['voice', 'voice', 'Okuma sesi', 'Cihazdaki Almanca sesler'],
     ['rate', 'range', 'Okuma hızı', '', [.6, 1.1, .05]]
   ];
-  Z.QUICK = ['de', 'tr', 'size', 'place', 'gender', 'sign', 'markNew', 'hoverPause', 'autoPause', 'follow', 'slowRate', 'mend', 'foreign', 'known'];
+  Z.QUICK = ['de', 'tr', 'trLang', 'size', 'place', 'gender', 'sign', 'markNew', 'hoverPause', 'autoPause', 'follow', 'slowRate', 'mend', 'foreign', 'known'];
 
   let groups = 0;
   Z.choice = function (label, value, opts, pick) {

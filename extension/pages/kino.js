@@ -1,4 +1,4 @@
-/* Replik: the offline screening room for films, recordings and subtitles picked by the viewer. */
+/* Replik: offline local player for video, audio, and subtitle files. */
 (function (Z) {
   'use strict';
   const CHUNK = 65536, VIDEO = /\.(?:mp4|m4v|mov|mkv|webm)$/i, AUDIO = /\.(?:mp3|m4a|wav|aac)$/i;
@@ -308,7 +308,7 @@
       for (const t of tracks) t.active = t === de;
       return { site: 'web', id: s.id, keep: s.id, url: '', title: s.title, about: '', channel: '', poster: '', sec: s.sec,
         live: false, ad: false, audio: 'de', cc: tracks.length > 0, cur: null,
-        tracks: (selected ? tracks.filter(t => t === selected || selected.lang !== 'tr' && t.lang === 'tr' && whole(t)) : tracks.some(whole) ? tracks.filter(whole) : tracks)
+        tracks: (selected ? tracks.filter(t => t === selected || selected.lang !== t.lang && /^(tr|en|fr)$/.test(t.lang) && whole(t)) : tracks.some(whole) ? tracks.filter(whole) : tracks)
           .map(t => s.textRevision ? { ...t, id: t.id + ':kino:' + s.textRevision } : t) };
     },
     hint: () => '',
@@ -423,8 +423,9 @@
   function restore(s, rec) {
     const complete = (rec?.done || 0) >= s.sec - .1, real = !rec?.from;
     if (rec?.lines?.length && real) {
+      const trLang = Z.trLang ? Z.trLang(rec.trLang || 'tr') : (rec.trLang || 'tr');
       publish(s, { id: 'raf', lang: 'de', kind: rec.asr ? 'asr' : '', name: 'Kitaplıktan', partial: !!rec.asr && !complete }, rowsToJson(rec.lines), 1);
-      if (rec.lines.every(r => !r[2] || r[3])) publish(s, { id: 'raf:tr', lang: 'tr', name: 'Kitaplıktan · Türkçe' }, rowsToJson(rec.lines, 3), 1);
+      if (rec.lines.every(r => !r[2] || r[3])) publish(s, { id: 'raf:' + trLang, lang: trLang, name: 'Kitaplıktan · ' + language(trLang) }, rowsToJson(rec.lines, 3), 1);
     }
     if (rec?.heard?.length && (!s.texts.has('raf') || !complete)) publish(s, { id: 'kulak:' + (rec.lang || 'de'), lang: rec.lang || 'de', kind: 'asr', name: 'Cihazın duydukları' }, Z.kinoWordTrack(rec.heard), 0);
   }
@@ -451,7 +452,7 @@
     show(meta, false); show(deck, false); show(start, true); show(formats, true); refreshPickHint();
     message(''); paintFolder(); paintRecent(); refreshRecent();
   }
-  const ready = r => r.tr ? ' · Türkçe %' + Math.round(100 * r.tr) : '';
+  const ready = r => r.tr ? ` · ${Z.trLangName ? Z.trLangName(r.trLang || 'tr') : 'Türkçe'} %` + Math.round(100 * r.tr) : '';
   const byEpisode = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' });
   function paintFolder() {
     const labels = new Map(recentRows.map(r => [r.id, r]));

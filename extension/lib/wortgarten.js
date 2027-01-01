@@ -1,4 +1,4 @@
-/* Zeile → Wortgarten: puts saved words into the user's own Wortgarten account and knows which words are there already.
+/* Replik → Wortgarten: puts saved words into the user's own Wortgarten account and knows which words are there already.
    It only adds new cards (expected_version 0, an id made here) and takes back cards it added itself; it never changes a card.
    storage.local: "wg:session" tokens · "wg:garden" what is in Wortgarten · "wg:drop" cards still to take back. None of them goes into a backup. */
 (function (Z) {

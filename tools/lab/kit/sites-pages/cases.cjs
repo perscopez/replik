@@ -47,6 +47,7 @@ const PAGES = {
   'bar-thin': page(player(undefined, { bar: bar('vp-controls thin') }), { want: 'line' }),
   'bar-known': page(`<div class="video-js vjs-user-active" data-still>${video({ tracks: track('de.vtt') })}${bar('vjs-control-bar')}</div>`, { want: 'line' }),
   'bar-buttons': page(player(undefined, { bar: '<div class="k9"><div class="seekline" data-bar><input type="range" aria-label="seek"></div><div class="k9b" data-bar><button type="button" data-play>▶</button><button type="button" data-full>⛶</button></div></div>' }), { want: 'line' }),
+  'bar-vidarium': page(`<div class="vid-shell" data-still><div class="vid-wrap">${video({ tracks: track('de.vtt') })}</div><div class="vid-ui"><div class="vid-grad"><div class="vid-line" data-bar><div class="vid-fill"></div></div><div class="vid-row" data-bar><span data-play style="pointer-events:auto">2:33 / 2:23:17</span><span class="vid-mark">Vidarium</span><div class="vid-pip"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="12" width="8" height="6" fill="currentColor"/></svg></div></div></div></div></div>`, { want: 'line' }),
   'fullscreen': page(player(), { want: 'line', full: true }),
   'rebuild': page(`<div id="app">${player()}</div>`, { want: 'line', act: 'rebuild' }),
   'two-side': page(`<div class="cols">${player(video({ tracks: track('de.vtt'), attrs: '' }))}<aside class="side">${video({ src: film('A', '?side'), sound: false })}</aside></div>`, { want: 'line', press: true }),

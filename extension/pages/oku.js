@@ -1,4 +1,4 @@
-/* Zeile: reading a book or a transcript from the offline library. */
+/* Replik: reading a book or a transcript from the offline library. */
 (function (Z) {
   'use strict';
 
@@ -88,6 +88,7 @@
   let sizeIdx = Number.isInteger(savedSize) && savedSize >= 0 && savedSize < SIZES.length ? savedSize : DEFAULT_SIZE;
   let allParts = [];
   let currentRecord = null;
+  let recordTrLang = 'tr', recordTrName = 'Türkçe';
   let updateProgress = () => {};
 
   function barHeight() { return bar ? bar.getBoundingClientRect().height : 52; }
@@ -134,9 +135,10 @@
     const b = part.querySelector('.oku-tr-btn');
     if (!box || !b) return;
     box.hidden = !open;
+    const lbl = open ? `${recordTrName} çeviriyi gizle` : `${recordTrName} çeviriyi göster`;
     b.setAttribute('aria-expanded', String(open));
-    b.setAttribute('aria-label', open ? 'Türkçesini gizle' : 'Türkçesini göster');
-    b.title = open ? 'Türkçesini gizle' : 'Türkçesini göster';
+    b.setAttribute('aria-label', lbl);
+    b.title = lbl;
     part.classList.toggle('tr-open', open);
   }
   function revealAll(anchor = false) {
@@ -304,6 +306,11 @@
 
   function render(r) {
     currentRecord = r;
+    recordTrLang = Z.trLang(r.trLang || 'tr');
+    recordTrName = Z.trLangName(recordTrLang);
+    const swSpan = toggle.querySelector('span');
+    if (swSpan) swSpan.textContent = recordTrName;
+    check.setAttribute('aria-label', `${recordTrName} çevirileri göster`);
     const groups = Z.bookParagraphs(r);
     const words = Z.shelfLines(r).reduce((n, l) => n + (l[2].match(/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*/gu) || []).length, 0);
     const source = r.by || ({ video: 'Video', file: 'Kendi filmin', page: 'Web sayfası', text: 'Eklediğin metin' }[r.kind]);
@@ -359,15 +366,16 @@
 
       if (tr) {
         const open = check.checked;
-        const trBox = h('div.oku-tr', { lang: 'tr', 'data-no-read': '', hidden: !open }, h('p', null, tr));
+        const lbl = open ? `${recordTrName} çeviriyi gizle` : `${recordTrName} çeviriyi göster`;
+        const trBox = h('div.oku-tr', { lang: recordTrLang, 'data-no-read': '', hidden: !open }, h('p', null, tr));
         const trBtn = h('button.oku-tr-btn', {
           type: 'button',
           'data-no-read': '',
           'aria-expanded': String(open),
-          'aria-label': open ? 'Türkçesini gizle' : 'Türkçesini göster',
-          title: open ? 'Türkçesini gizle' : 'Türkçesini göster',
+          'aria-label': lbl,
+          title: lbl,
           on: { click: () => setOneTr(part, trBox.hidden) }
-        }, 'Türkçe');
+        }, recordTrName);
         if (open) part.classList.add('tr-open');
         part.append(trBtn, trBox);
       }

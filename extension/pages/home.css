@@ -1,5 +1,5 @@
 /* Replik: the pages of the extension (dashboard, cinema, reading page). Tokens and controls come from ui/style.js; this file holds the page frame and shared view rules. */
-:root { color-scheme: light dark; --gut: 28px; --wide: 1120px; --line: light-dark(rgb(38 29 18 / .11), rgb(246 236 218 / .10)); --bar: 56px; --dock: 0px; --halo-op: .1; --halo-op-hi: .15; --press-halo-op: .1; }
+:root { color-scheme: light dark; --gut: 28px; --wide: 1120px; --bar: 56px; --dock: 0px; }
 html { background-color: var(--bg); color: var(--ink); font: 400 15px/1.52 var(--body); scrollbar-gutter: stable; scroll-padding-top: calc(var(--bar) + 16px); }
 body { margin: 0; position: relative; min-height: 100vh; overflow-x: clip; isolation: isolate; }
 a { color: inherit; }
@@ -31,29 +31,22 @@ nav#nav a b { min-width: 18px; padding: 1px 6px; border-radius: 99px; background
 .head .act.qsearch kbd { font-size: 12.5px; padding: 2px 5px; }
 .head .act.theme-btn { width: 36px; height: 36px; min-height: 36px; border-radius: 12px; color: var(--dim); }
 
-/* ---------- Page frame & shared leftovers for sibling views ---------- */
+/* ---------- Page frame & shared view helpers ---------- */
 .notice-wrap { max-width: var(--wide); margin: 16px auto -16px; padding: 0 var(--gut); }
 main { position: relative; z-index: 1; display: block; max-width: var(--wide); margin: 0 auto; padding: 32px var(--gut) 96px; }
 main:focus, main:focus-visible, main :is(h1, h2)[tabindex="-1"]:focus, main :is(h1, h2)[tabindex="-1"]:focus-visible { outline: 0; }
 #layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 14; }
 section { margin-top: 48px; }
 .eyebrow { font: 500 12.5px/1.35 var(--body); color: var(--dim); margin-bottom: 6px; }
-h2.cap { font: 600 20px/1.25 var(--head); margin: 0 0 12px; }
+h2.cap { font: 600 19px/1.25 var(--head); letter-spacing: -.015em; margin: 0 0 12px; }
 .dim { color: var(--dim); }
 .soft { color: var(--soft); }
 .row1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.empty { padding: 36px 20px; color: var(--dim); text-align: center; }
 .sp { flex: 1; }
 .after { margin-top: 12px; }
 .sub1 { display: block; font-size: 13px; margin-top: 4px; }
 .num { font-variant-numeric: tabular-nums; font-size: 14px; }
-.panelcard { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; }
-
-/* ---------- Hero masthead (used by sibling views) ---------- */
-.hero h1 { font: 700 clamp(26px, 3.4vw, 34px)/1.16 var(--head); text-wrap: balance; }
-.hero .lead { margin-top: 8px; font-size: 15px; color: var(--dim); max-width: 64ch; }
-.hero .row1 { margin-top: 12px; }
-.hero .row1 .dim { margin-top: 0; }
+.panelcard { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; }
 
 /* ---------- Global Spotlight Command Palette (⌘K) ---------- */
 .cmdk-open { overflow: hidden; overscroll-behavior: none; }
@@ -65,7 +58,7 @@ h2.cap { font: 600 20px/1.25 var(--head); margin: 0 0 12px; }
   justify-content: center;
   align-items: flex-start;
   padding: min(12vh, 96px) 16px 24px;
-  background: light-dark(rgb(20 16 12 / .36), rgb(6 5 4 / .66));
+  background: light-dark(rgb(15 23 42 / .36), rgb(0 0 0 / .66));
 }
 @keyframes cmdk-in {
   from { opacity: 0; transform: translateY(-6px); }
@@ -250,8 +243,8 @@ h2.cap { font: 600 20px/1.25 var(--head); margin: 0 0 12px; }
   max-width: min(560px, calc(100vw - 28px));
   padding: 10px 10px 10px 18px;
   border-radius: 12px;
-  background: light-dark(#26221c, #f0ebe1);
-  color: light-dark(#f7f4ee, #1b1814);
+  background: var(--mark);
+  color: var(--onmark);
   box-shadow: var(--shadow-card);
   font-weight: 500;
   font-size: 14px;
@@ -299,8 +292,7 @@ h2.cap { font: 600 20px/1.25 var(--head); margin: 0 0 12px; }
   .notice-wrap { margin-top: 12px; margin-bottom: -8px; }
   main { padding: 20px var(--gut) calc(var(--dock) + 32px); }
   section { margin-top: 32px; }
-  .panelcard { padding: 16px; border-radius: 16px; }
-  .tools .sp { display: none; }
+  .panelcard { padding: 16px; border-radius: 14px; }
   .cmdk-scrim { top: var(--cmdk-vvt, 0px); bottom: auto; height: var(--cmdk-vvh, 100dvh); padding: var(--bar) 0 0; }
   .cmdk-box { width: 100%; height: min(460px, calc(var(--cmdk-vvh, 100dvh) - var(--bar))); border-radius: 0 0 16px 16px; }
   .cmdk-row { min-height: 44px; gap: 8px; padding: 0 8px 0 12px; }

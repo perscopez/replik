@@ -40,7 +40,7 @@
     if (typeof d.url === 'string') r.url = /^https?:\/\//i.test(d.url) ? d.url.slice(0, 2000) : '';      // an address of the extension itself is a different one tomorrow
     for (const f of ['sec', 'done']) if (Number.isFinite(d[f])) r[f] = time(d[f]);
     if (d.asr != null) r.asr = d.asr ? 1 : 0;
-    for (const f of ['lang', 'from']) if (typeof d[f] === 'string') r[f] = /^[a-z]{2,3}$/.test(d[f]) ? d[f] : '';
+    for (const f of ['lang', 'from', 'trLang']) if (typeof d[f] === 'string') r[f] = /^[a-z]{2,3}$/.test(d[f]) ? d[f] : '';
     if (Array.isArray(d.lines)) r.lines = d.lines.filter(l => Array.isArray(l) && typeof l[2] === 'string' && l[2].trim()).slice(0, 20000).map(l => [time(l[0]), time(l[1]), short(l[2], 1000), short(l[3], 1000)]);
     if (Array.isArray(d.heard)) r.heard = d.heard.filter(w => Array.isArray(w) && typeof w[2] === 'string' && w[2]).slice(0, 80000).map(w => [time(w[0]), time(w[1]), w[2].slice(0, 80)]);
     if (typeof d.text === 'string') r.text = d.text.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 600000);
@@ -52,7 +52,7 @@
   const label = r => ({
     id: r.id, kind: r.kind, title: r.title || '', by: r.by || '', url: r.url || '', sec: r.sec || 0, at: r.at, made: r.made,
     n: r.lines ? r.lines.length : 0, words: (r.lines ? r.lines.map(l => l[2]).join(' ') : r.text || (r.heard || []).map(w => w[2]).join(' ')).split(/\s+/).filter(x => /\p{L}/u.test(x)).length,
-    tr: share(r.lines || []), ...(r.done != null ? { done: r.done } : {}), ...(r.lang ? { lang: r.lang } : {}), ...(r.from ? { from: r.from } : {})
+    tr: share(r.lines || []), ...(r.done != null ? { done: r.done } : {}), ...(r.lang ? { lang: r.lang } : {}), ...(r.from ? { from: r.from } : {}), ...(r.trLang ? { trLang: r.trLang } : {})
   });
 
   Z.openStore = function (area) {
@@ -401,7 +401,7 @@
         if (d.kind !== 'video') checkSize(d, id);
         const now = Date.now(), r = { ...old, ...tidy(d), id };
         if (!old && !r.lines && !r.text && !r.heard) return null;                               // Turkish for a text that is not here (any more)
-        if (d.lines && old && old.lines) { const had = new Map(old.lines.map(l => [l[2], l[3]])); for (const l of r.lines) l[3] ||= had.get(l[2]) || ''; }
+        if (d.lines && old && old.lines && (old.trLang || 'tr') === (d.trLang || old.trLang || 'tr')) { const had = new Map(old.lines.map(l => [l[2], l[3]])); for (const l of r.lines) l[3] ||= had.get(l[2]) || ''; }
         if (object(d.tr) && r.lines) for (const l of r.lines) { const t = d.tr[Z.hash(l[2])]; if (typeof t === 'string' && t.trim()) l[3] = short(t, 1000); }
         r.kind ||= 'text'; r.made ||= +d.made || now; r.at = d.tr && !d.lines && !d.text && old ? old.at : +d.at || now;
         const all = [label(r), ...(await catalog()).filter(x => x.id !== id)], out = all.filter(x => x.kind === 'video').sort((a, b) => b.at - a.at).slice(TEXTS).map(x => x.id);

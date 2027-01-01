@@ -1,38 +1,11 @@
-/* Replik: toolbar popup. Tokens and shared controls come from ui/style.js; explicit [data-theme] rules keep Safari's popover theme immediate. */
+/* Replik: toolbar popup. Shared tokens and controls come from ui/style.js. */
 :root {
   color-scheme: light dark;
-  --line: light-dark(rgb(38 29 18 / .12), rgb(246 236 218 / .11));
 }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f8f7f4; --paper: #ffffff; --back: #f2f0eb; --sunk: #ebe8e1; --elev: #e0dcd3;
-  --rule: rgb(38 29 18 / .11); --rule-strong: rgb(38 29 18 / .19); --line: rgb(38 29 18 / .12);
-  --ink: #1b1814; --dim: #62594e; --soft: #6f665b;
-  --mark: #e8a623; --mark-hi: #f3b73c; --mark-ink: #8a5c05; --onmark: #15120d;
-  --marker: rgb(232 166 35 / .24); --cue: #b83f2d;
-  --m: #1e52b3; --f: #b9283d; --n: #156f48;
-  --m-bg: rgb(30 82 179 / .10); --f-bg: rgb(185 40 61 / .10); --n-bg: rgb(21 111 72 / .10);
-  --link: #1e52b3;
-  --shadow-card: 0 18px 48px rgb(24 18 10 / .16); --shadow-soft: 0 4px 18px rgb(24 18 10 / .06);
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0e0d0b; --paper: #161411; --back: #110f0d; --sunk: #201d18; --elev: #2a2620;
-  --rule: rgb(246 236 218 / .10); --rule-strong: rgb(246 236 218 / .18); --line: rgb(246 236 218 / .11);
-  --ink: #f3efe6; --dim: #a69d90; --soft: #968c7f;
-  --mark: #f0b43b; --mark-hi: #f8c961; --mark-ink: #f2bc4d; --onmark: #15120d;
-  --marker: rgb(240 180 59 / .22); --cue: #e0624a;
-  --m: #7daef8; --f: #f28492; --n: #67cfa0;
-  --m-bg: rgb(125 174 248 / .15); --f-bg: rgb(242 132 146 / .15); --n-bg: rgb(103 207 160 / .15);
-  --link: #83b2fa;
-  --shadow-card: 0 24px 60px rgb(0 0 0 / .62); --shadow-soft: 0 8px 26px rgb(0 0 0 / .32);
-}
-:root[data-theme="light"] .sw:not(:checked) { background: #988f82; }
-:root[data-theme="dark"] .sw:not(:checked) { background: #575046; }
 
 html { background: var(--bg); color: var(--ink); font: 400 14px/1.45 var(--body); }
 [lang="de"] { -webkit-hyphens: auto; hyphens: auto; }
-/* Safari sizes desktop popover from document content: keep fixed 360px width and stable 488px height from frame 1. */
+/* Safari sizes desktop popover from document content: keep fixed 360px width and stable 508px height from frame 1. */
 body {
   margin: 0 auto;
   width: 360px;
@@ -138,7 +111,7 @@ main {
   background: var(--soft);
   flex: none;
 }
-.p-dot.on { background: var(--mark); }
+.p-dot.on { background: var(--n); }
 .p-title {
   font: 600 17px/1.26 var(--head);
   color: var(--ink);
@@ -352,7 +325,7 @@ main {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--mark);
+  background: var(--hl);
 }
 
 @media (any-hover: hover) {

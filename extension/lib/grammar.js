@@ -1,4 +1,4 @@
-/* Zeile: which case is this noun in, and what demands it?
+/* Replik: which case is this noun in, and what demands it?
    Works from the article, the preposition and the noun's gender. Says nothing when the evidence does not agree. */
 (function (Z) {
   'use strict';

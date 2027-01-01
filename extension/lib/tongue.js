@@ -1,4 +1,4 @@
-/* Zeile: is this text German? Counts small everyday words, no dictionary needed. Used for web pages and for videos that do not say which language is spoken. */
+/* Replik: is this text German? Counts small everyday words, no dictionary needed. Used for web pages and for videos that do not say which language is spoken. */
 (function (Z) {
   'use strict';
 

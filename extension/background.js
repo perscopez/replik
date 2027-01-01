@@ -514,7 +514,7 @@
     async translate({ vid, lines, from = 'de', to = 'tr', peek }) {
       const have = vid ? await S.cached(vid) : {}, tr = {}, todo = [], key = h => from === 'de' && to === 'tr' ? h : `${from}>${to}:${h}`;
       for (const l of lines) have[key(l.h)] ? tr[l.h] = have[key(l.h)] : todo.push(l);
-      if (!todo.length || peek) return { tr, native: todo.length ? native : true };
+      if (!todo.length || peek) return { tr, native: todo.length ? (from === 'de' && to === 'tr' ? native : null) : true };
       const r = from === 'de' && to === 'tr'
         ? await callNative({ op: 'translate', from, to, texts: todo.map(l => l.t) })
         : await tell({ op: 'translate', from, to, texts: todo.map(l => l.t) }).catch(() => null);
@@ -583,7 +583,7 @@
   // Default deny: extension pages may manage the library, backup and account; web content cannot.
   const contentOps = new Set(('ping boot attach relay extSubs fetchSub analyse entry heal sense save saveMany send undo again patch garden ' +
     'known knownMany settings saveQuote unsaveQuote patchQuote shelve met pick picked listened video translate canTranslate mend explain native home').split(' '));
-  const contentSettings = new Set('de tr size place gender sign markNew hoverPause autoPause follow slowRate mend foreign known aboutTr'.split(' '));
+  const contentSettings = new Set('de tr trLang size place gender sign markNew hoverPause autoPause follow slowRate mend foreign known aboutTr'.split(' '));
   const shape = x => x && typeof x === 'object' && !Array.isArray(x);
   const str = (x, n) => typeof x === 'string' && x.length <= n;
   const maybe = (x, f) => x == null || f(x);

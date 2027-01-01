@@ -172,7 +172,7 @@
       const prevQuoted = same && V && V.quoted ? V.quoted : null;
       V = {
         id: msg.id, frame: from, revision, sequence, relayMax: sequence, trSequence: {}, waitSequence: sequence, kindSequence: sequence, url: msg.url || location.href, title: msg.title || '', channel: msg.channel || '', status: msg.status || '', err: msg.err || '', kind: msg.kindErr || '',
-        asr: !!msg.asr, from: msg.from || '', trKind: msg.trKind || '', userOffset: msg.userOffset || 0, fpsRate: typeof msg.fpsRate === 'number' ? msg.fpsRate : 1,
+        asr: !!msg.asr, from: msg.from || '', trKind: msg.trKind || '', trLang: msg.trLang || '', userOffset: msg.userOffset || 0, fpsRate: typeof msg.fpsRate === 'number' ? msg.fpsRate : 1,
         quoted: Array.isArray(msg.quoted) ? new Set(msg.quoted) : (prevQuoted || new Set()),
         choices: Array.isArray(msg.choices) ? msg.choices : [], trackId: msg.trackId || '', extSub: !!msg.extSub,
         canExt: !!msg.canExt, searchHint: msg.searchHint || '', searchError: msg.searchError || '', needLang: msg.needLang || '',

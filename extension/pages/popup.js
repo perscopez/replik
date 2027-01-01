@@ -8,29 +8,12 @@
 
   const darkMq = matchMedia('(prefers-color-scheme: dark)');
   const THEME_LABEL = { auto: 'Sistem', light: 'Açık', dark: 'Koyu' };
-  const nextTheme = cur => {
-    const t = cur === 'light' || cur === 'dark' ? cur : 'auto';
-    if (t === 'auto') return darkMq.matches ? 'light' : 'dark';
-    if (t === 'light') return darkMq.matches ? 'dark' : 'auto';
-    return darkMq.matches ? 'auto' : 'light';
-  };
-  function themeIcon(mode, size = 17) {
-    if (mode === 'light') return Z.icon('sun', size);
-    if (mode === 'dark') return Z.icon('moon', size);
-    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-    const mk = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true');
-    svg.append(
-      mk('circle', { cx: '12', cy: '12', r: '8.25', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8' }),
-      mk('path', { d: 'M12 3.75a8.25 8.25 0 0 1 0 16.5z', fill: 'currentColor' })
-    );
-    return svg;
-  }
+  const nextTheme = cur => Z.nextTheme(cur, darkMq.matches);
 
   Z.useStyle(document, 'form');
   const glass = $('word').attachShadow({ mode: 'open' });
   Z.useStyle(glass, 'card');
-  glass.append(h('style', null, ':host { display: block; } :host([data-theme="light"]) { color-scheme: light; --bg: #f8f7f4; --paper: #ffffff; --back: #f2f0eb; --sunk: #ebe8e1; --elev: #e0dcd3; --rule: rgb(38 29 18 / .11); --rule-strong: rgb(38 29 18 / .19); --ink: #1b1814; --dim: #62594e; --soft: #6f665b; --mark: #e8a623; --mark-hi: #f3b73c; --mark-ink: #8a5c05; --onmark: #15120d; --marker: rgb(232 166 35 / .24); --cue: #b83f2d; --m: #1e52b3; --f: #b9283d; --n: #156f48; --m-bg: rgb(30 82 179 / .10); --f-bg: rgb(185 40 61 / .10); --n-bg: rgb(21 111 72 / .10); --link: #1e52b3; } :host([data-theme="dark"]) { color-scheme: dark; --bg: #0e0d0b; --paper: #161411; --back: #110f0d; --sunk: #201d18; --elev: #2a2620; --rule: rgb(246 236 218 / .10); --rule-strong: rgb(246 236 218 / .18); --ink: #f3efe6; --dim: #a69d90; --soft: #968c7f; --mark: #f0b43b; --mark-hi: #f8c961; --mark-ink: #f2bc4d; --onmark: #15120d; --marker: rgb(240 180 59 / .22); --cue: #e0624a; --m: #7daef8; --f: #f28492; --n: #67cfa0; --m-bg: rgb(125 174 248 / .15); --f-bg: rgb(242 132 146 / .15); --n-bg: rgb(103 207 160 / .15); --link: #83b2fa; } .card { position: static !important; width: auto !important; max-width: none !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }'));
+  glass.append(h('style', null, ':host { display: block; } .card { position: static !important; width: auto !important; max-width: none !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }'));
 
   const paintTheme = t => { Z.applyTheme(document.documentElement, t); Z.applyTheme($('word'), t); };
   const nowhere = { left: 0, top: 0, right: 360, bottom: 0, width: 360, height: 0 };
@@ -78,7 +61,7 @@
     const next = nextTheme(t);
     themeBtn.title = `Tema: ${THEME_LABEL[t]} · Değiştir: ${THEME_LABEL[next]}`;
     themeBtn.setAttribute('aria-label', `Tema: ${THEME_LABEL[t]}, ${THEME_LABEL[next]} yap`);
-    themeBtn.replaceChildren(themeIcon(t, 17));
+    themeBtn.replaceChildren(Z.themeIcon(t, 17));
   }
   $('top').replaceChildren(searchBox, themeBtn);
   syncThemeBtn();
@@ -188,7 +171,8 @@
     }
     rows.push(
       h('div.p-row', null, h('span', null, 'Almanca satır'), Z.choice('Almanca satır', S.de, { full: 'Tam', new: 'Yeniler', hide: 'Gizli' }, v => setQuick({ de: v }))),
-      h('div.p-row', null, h('span', null, 'Türkçe satır'), Z.choice('Türkçe satır', S.tr, { show: 'Tam', new: 'Yeni', blur: 'Bulanık', hide: 'Gizli' }, v => setQuick({ tr: v }))),
+      h('div.p-row', null, h('span', null, 'Çeviri satırı'), Z.choice('Çeviri satırı', S.tr, { show: 'Tam', new: 'Yeni', blur: 'Bulanık', hide: 'Gizli' }, v => setQuick({ tr: v }))),
+      h('div.p-row', null, h('span', null, 'Çeviri dili'), Z.choice('Çeviri dili', Z.trLang(S), { tr: 'TR', en: 'EN', fr: 'FR' }, v => setQuick({ trLang: v }))),
       h('div.p-row', null, h('label', { htmlFor: 'p-autopause' }, 'Satır sonunda dur'), h('input.sw', { id: 'p-autopause', type: 'checkbox', role: 'switch', checked: !!S.autoPause, on: { change: e => setQuick({ autoPause: e.target.checked }) } }))
     );
     if (host && !/^(?:m\.)?youtube\.com$/.test(host)) {

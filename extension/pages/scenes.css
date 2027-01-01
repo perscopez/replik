@@ -20,8 +20,8 @@
   aspect-ratio: 16 / 9;
   border-radius: 12px;
   overflow: hidden;
-  background: #14110e;
-  color: #f6f2ea;
+  background: #14161a;
+  color: #f5f6f8;
   border: 1px solid var(--line);
   transition: border-color .18s ease;
 }
@@ -40,7 +40,7 @@
   right: 0;
   bottom: 0;
   padding: 32px 12px 10px;
-  background: linear-gradient(rgb(12 10 8 / 0), rgb(12 10 8 / .88) 64%);
+  background: linear-gradient(rgb(14 16 20 / 0), rgb(14 16 20 / .88) 64%);
   font: 500 14px/1.36 var(--body);
   text-align: center;
   text-wrap: balance;
@@ -49,7 +49,7 @@
   background: none;
   color: inherit;
   font-weight: 700;
-  box-shadow: inset 0 -.3em rgb(240 180 59 / .78);
+  box-shadow: inset 0 -.3em rgb(245 197 66 / .78);
 }
 .tile .plain {
   background: var(--paper);
@@ -123,10 +123,10 @@ button.tile .sub1 {
   z-index: 2;
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgb(14 12 10 / .88);
+  background: rgb(14 16 20 / .88);
   font: 600 12.5px/1.35 var(--mono);
   font-variant-numeric: tabular-nums;
-  color: #f6f2ea;
+  color: #f5f6f8;
 }
 
 /* ---------- Sahneler controls: ONE calm row ---------- */
@@ -167,13 +167,12 @@ button.tile .sub1 {
   flex-direction: column;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
-.qcard.is-playing,
-.qcard.speaking {
+.qcard.is-playing {
   border-color: var(--mark);
-  box-shadow: 0 0 0 2px var(--marker);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 18%, transparent);
 }
 .qcard.spotlit {
-  border-color: var(--mark);
+  border-color: var(--hl);
   box-shadow: 0 0 0 3px var(--marker);
 }
 .qcard .qpic {
@@ -204,10 +203,10 @@ button.tile .sub1 {
   z-index: 1;
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgb(14 12 10 / .88);
+  background: rgb(14 16 20 / .88);
   font: 600 12.5px/1.35 var(--mono);
   font-variant-numeric: tabular-nums;
-  color: #f6f2ea;
+  color: #f5f6f8;
 }
 .qcard .qbody {
   padding: 18px 20px 14px;
@@ -219,12 +218,12 @@ button.tile .sub1 {
 }
 .qcard blockquote {
   margin: 0;
-  font: 600 20px/1.36 var(--head);
+  font: 600 18.5px/1.38 var(--head);
   letter-spacing: -.012em;
   color: var(--ink);
   overflow-wrap: break-word;
 }
-.qcard blockquote.is-long { font-size: 17px; line-height: 1.45; }
+.qcard blockquote.is-long { font-size: 16.5px; line-height: 1.45; }
 .qword {
   display: inline;
   padding: 0 2px;
@@ -251,7 +250,7 @@ button.tile .sub1 {
   padding: 8px 12px;
   border-radius: 8px;
   background: var(--back);
-  border-inline-start: 2px solid var(--mark);
+  border-inline-start: 2px solid var(--rule-strong);
   overflow-wrap: anywhere;
 }
 .qcard .qsrc {

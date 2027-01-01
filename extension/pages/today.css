@@ -1,10 +1,4 @@
-/* Replik: Bugün (Sahneler rules move to scenes.css in the next step). Loaded after home.css. */
-
-/* Kept for setup.css live preview dot */
-@keyframes live-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(240 180 59 / .65), 0 0 8px rgb(240 180 59 / .65); }
-  65% { box-shadow: 0 0 0 6px rgb(240 180 59 / 0), 0 0 10px rgb(240 180 59 / .40); }
-}
+/* Replik: Bugün. Loaded after home.css. */
 
 /* ---------- Page header: compact, sentence case ---------- */
 .dayhead {
@@ -16,8 +10,8 @@
   margin-bottom: 20px;
 }
 .dayhead h1 {
-  font: 700 clamp(26px, 3vw, 34px)/1.14 var(--head);
-  letter-spacing: -.018em;
+  font: 700 clamp(26px, 3vw, 32px)/1.16 var(--head);
+  letter-spacing: -.022em;
   color: var(--ink);
 }
 .daydate {
@@ -61,8 +55,8 @@
   z-index: 2;
   padding: 3px 8px;
   border-radius: 8px;
-  background: rgb(14 12 10 / .88);
-  color: #f6f2ea;
+  background: rgb(14 16 20 / .88);
+  color: #f5f6f8;
   font: 600 12.5px/1.3 var(--mono);
   font-variant-numeric: tabular-nums;
 }
@@ -72,7 +66,7 @@
   bottom: 0;
   z-index: 2;
   height: 3px;
-  background: var(--mark);
+  background: var(--hl);
 }
 .res-body {
   display: flex;
@@ -143,9 +137,6 @@
   margin-top: 24px;
   display: grid;
   gap: 16px;
-}
-.two .daybox {
-  margin-top: 0;
 }
 .day-top {
   display: flex;
@@ -243,7 +234,7 @@
   width: 100%;
   max-width: 38px;
   border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--ink) 32%, var(--paper));
+  background: color-mix(in srgb, var(--ink) 24%, var(--paper));
   transition: height .24s cubic-bezier(.22, 1, .36, 1), background-color .16s ease;
 }
 .is-30 .dbar-col {
@@ -254,7 +245,7 @@
   background: var(--sunk);
 }
 .dbar.is-hit .dbar-col {
-  background: color-mix(in srgb, var(--ink) 58%, var(--paper));
+  background: color-mix(in srgb, var(--ink) 48%, var(--paper));
 }
 .dbar.is-now .dbar-col {
   background: var(--mark);
@@ -361,8 +352,8 @@
   width: 28px;
   height: 28px;
   border-radius: 99px;
-  background: rgb(14 12 10 / .84);
-  color: #f6f2ea;
+  background: rgb(14 16 20 / .84);
+  color: #f5f6f8;
   display: grid;
   place-items: center;
   opacity: 0;

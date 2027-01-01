@@ -101,3 +101,47 @@ test('a failed description row does not disable native translation for rows reve
   assert.deepEqual(requested, ['Heute lernen wir Deutsch.', 'Morgen sprechen wir über das Wetter.']);
   assert.equal(rows[1]._row.out.textContent, 'İkinci satır.');
 });
+
+test('titel respects trLang setting for English and French translations', async t => {
+  const { readFileSync } = require('node:fs'), { runInNewContext } = require('node:vm');
+  const node = id => Object.assign(new EventTarget(), {
+    id, style: {}, dataset: {}, classList: { add() {} },
+    append() {}, remove() {}, setAttribute() {}, attachShadow: () => node(),
+    after(el) { el.previousElementSibling = this; }, querySelector: () => null, closest: () => null,
+    getBoundingClientRect: () => ({ left: 0, right: 400, top: 0, width: 400, height: 40 })
+  });
+  const anchor = node(), rows = [], calls = [];
+  const doc = Object.assign(new EventTarget(), {
+    querySelector: () => null, querySelectorAll: s => s === 'ytd-watch-metadata #description' ? [anchor] : [],
+    createRange: () => ({}), createTreeWalker: () => ({ nextNode: () => null })
+  });
+  let expose;
+  runInNewContext(readFileSync(require.resolve('../extension/youtube/titel.js'), 'utf8'), {
+    document: doc, window: new EventTarget(), CustomEvent, AbortController, URLSearchParams, innerWidth: 900,
+    location: new URL('https://www.youtube.com/watch?v=xyz'), NodeFilter: { SHOW_TEXT: 4 },
+    requestAnimationFrame: () => 1, cancelAnimationFrame() {}, clearTimeout,
+    MutationObserver: class { observe() {} disconnect() {} },
+    IntersectionObserver: class { constructor(f) { expose = f; } observe(el) { rows.push(el); } unobserve() {} disconnect() {} },
+    browser: { storage: { local: { get: async () => ({ settings: { about: true, aboutTr: true, trLang: 'fr' } }) }, onChanged: { addListener() {}, removeListener() {} } } },
+    Zeile: {
+      yt: true, h: (_, p) => node(p?.id), icon() {}, useStyle() {}, applyTheme() {}, pageTheme: () => 'light',
+      hash: s => s, tongue: () => 1, stale: () => () => {},
+      async send(op, p) {
+        if (op !== 'translate' || p.peek) return null;
+        calls.push({ from: p.from, to: p.to, t: p.lines[0].t });
+        return { tr: { [p.lines[0].h]: 'Nous apprenons l’allemand.' } };
+      }
+    }
+  });
+  t.after(() => doc.dispatchEvent(new CustomEvent('zeile:titel-neu')));
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  await flush();
+  doc.dispatchEvent(new CustomEvent('zeile:evt', { detail: JSON.stringify({
+    id: 'xyz', title: 'Deutsch lernen', textLang: 'de', description: 'Heute lernen wir Deutsch.'
+  }) }));
+  assert.equal(rows.length, 1);
+  expose([{ target: rows[0], isIntersecting: true }]);
+  await flush();
+  assert.deepEqual(calls, [{ from: 'de', to: 'fr', t: 'Heute lernen wir Deutsch.' }]);
+  assert.equal(rows[0]._row.out.textContent, 'Nous apprenons l’allemand.');
+});

@@ -1,4 +1,4 @@
-/* Zeile: the offline library and its text formats. */
+/* Replik: offline library and text formats. */
 (function (Z) {
   'use strict';
   const h = (...a) => Z.h(...a);
@@ -426,9 +426,10 @@
 
     async function translate(r) {
       if (work.has(r.id)) return;
+      const toLang = Z.trLang(app.S), toName = Z.trLangName(toLang);
       const ac = new AbortController();
-      const prog = Z.part.prog(0, 'Türkçe çeviri');
-      const msg = h('span.sh-work-txt', { role: 'status' }, 'Türkçesi hazırlanıyor…');
+      const prog = Z.part.prog(0, `${toName} çeviri`);
+      const msg = h('span.sh-work-txt', { role: 'status' }, `${toName} çeviri hazırlanıyor…`);
       const stop = h('button.act.bare.small', { type: 'button', on: { click: () => { ac.abort(); stop.disabled = true; msg.textContent = 'Durduruluyor…'; } } }, 'Durdur');
       const el = h('div.sh-work', null, prog, h('div.sh-work-row', null, msg, stop));
       work.set(r.id, { el, ac });
@@ -437,18 +438,21 @@
       try {
         const rec = await Z.send('shelved', { id: r.id });
         if (!rec) return;
-        let lines = Z.shelfLines(rec); if (!lines.length) throw new Error('Çevrilecek metin yok.');
-        if (!rec.lines || !rec.lines.length) await Z.send('shelve', { d: { id: r.id, kind: rec.kind, lines } });
+        let lines = Z.shelfLines(rec).map(l => [...l]); if (!lines.length) throw new Error('Çevrilecek metin yok.');
+        const switching = (rec.trLang || 'tr') !== toLang;
+        if (switching) for (const l of lines) l[3] = '';
+        if (!rec.lines || !rec.lines.length || switching) await Z.send('shelve', { d: { id: r.id, kind: rec.kind, trLang: toLang, lines } });
         await Z.inTurkish(r.id, lines, {
+          to: toLang,
           signal: ac.signal,
           on: ({ done, all }) => {
             if (!ac.signal.aborted) {
               prog.set(all ? done / all : 0);
-              msg.textContent = `Türkçesi hazırlanıyor · ${done} / ${all}`;
+              msg.textContent = `${toName} çeviri hazırlanıyor · ${done} / ${all}`;
             }
           }
         });
-        if (alive) app.toast(ac.signal.aborted ? 'Durduruldu. Hazırlanan kısmı sakladım.' : 'Türkçesi hazır.');
+        if (alive) app.toast(ac.signal.aborted ? 'Durduruldu. Hazırlanan kısmı sakladım.' : `${toName} çeviri hazır.`);
       } catch (e) { if (alive && !ac.signal.aborted) app.fail(e); }
       finally { work.delete(r.id); await refresh(); }
     }
@@ -456,7 +460,7 @@
     function cardSig(r, prog, online) {
       const vid = r.kind === 'video' ? Z.shelfVideoId(r) : '';
       const pic = pics['pv:' + r.id] || (vid && pics['pv:' + vid]) || '';
-      return [r.kind, r.title, r.by, r.url, r.sec, r.words, r.tr >= 0.98 ? 1 : 0, r.at || r.made || 0, prog, online ? 1 : 0, pic ? 1 : 0].join('\x1f');
+      return [r.kind, r.title, r.by, r.url, r.sec, r.words, r.tr >= 0.98 ? 1 : 0, r.trLang || 'tr', r.at || r.made || 0, prog, online ? 1 : 0, pic ? 1 : 0].join('\x1f');
     }
 
     function makeCard(r, prog, online) {
@@ -473,11 +477,14 @@
         workSlot);
 
       let current = r;
-      const menuBtn = Z.part.menu(title + ' seçenekleri', () => [
-        work.has(current.id) ? null : { label: 'Türkçesini hazırla', icon: 'spark', on: () => translate(current) },
-        { label: 'Metni indir', icon: 'download', on: async () => { try { const rec = await Z.send('shelved', { id: current.id }); if (rec) dl(rec); } catch (e) { app.fail(e); } } },
-        { label: 'Sil', icon: 'trash', danger: true, on: () => remove(current) }
-      ], { cls: '.small' });
+      const menuBtn = Z.part.menu(title + ' seçenekleri', () => {
+        const toLang = Z.trLang(app.S), toName = Z.trLangName(toLang);
+        return [
+          work.has(current.id) ? null : { label: toLang === 'tr' ? 'Türkçesini hazırla' : `${toName} çeviriyi hazırla`, icon: 'translate', on: () => translate(current) },
+          { label: 'Metni indir', icon: 'download', on: async () => { try { const rec = await Z.send('shelved', { id: current.id }); if (rec) dl(rec); } catch (e) { app.fail(e); } } },
+          { label: 'Sil', icon: 'trash', danger: true, on: () => remove(current) }
+        ];
+      }, { cls: '.small' });
 
       const entry = {
         el,
@@ -512,8 +519,9 @@
             : next.kind === 'video' && nextOnline && /^https?:\/\//i.test(next.url || '')
               ? h('a.act.bare.small.sh-watch', { href: next.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'İzle: ' + t }, Z.icon('external', 13), 'İzle')
               : null;
+          const trName = Z.trLangName(next.trLang || 'tr');
           const trMark = next.tr >= 0.98
-            ? h('span.sh-tr-ok', { title: 'Türkçesi hazır, çevrimdışı da açılır' }, Z.icon('check', 13), 'Türkçe')
+            ? h('span.sh-tr-ok', { title: `${trName} çeviri hazır, çevrimdışı da açılır` }, Z.icon('check', 13), trName)
             : null;
           footEl.replaceChildren(...[trMark, h('div.sh-acts', null, watchLink, menuBtn)].filter(Boolean));
         }

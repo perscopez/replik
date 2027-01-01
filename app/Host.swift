@@ -29,20 +29,20 @@ struct Now {
   enum Safari { case asking, on, off, unknown }
   var safari = Safari.asking
   /// "installed", "supported" (not downloaded yet), "unsupported"
-  var german = "", english = ""
+  var german = "", germanEn = "", germanFr = "", english = ""
   /// Ear.state: "installed", "here", "supported", "downloading", "unsupported"
   var speech = ""
   /// share of the speech model that has arrived, while this window downloads it
   var coming: Double?
   var speechFailed = false
-  /// the language ("de" or "en") whose translation download did not finish
+  /// the pair ("de->tr", "de->en", "de->fr", "en->de") whose translation download did not finish
   var packFailed = ""
   /// Mender.state
   var mend = ""
   var adHoc = Signature.adHoc
 }
 
-enum Act { case safariSettings, youTube, germanPack, englishPack, speechModel, intelligenceSettings }
+enum Act { case safariSettings, youTube, germanPack, germanEnPack, germanFrPack, englishPack, speechModel, intelligenceSettings }
 
 struct Panel: View {
   static let ext = (Bundle.main.bundleIdentifier ?? "") + ".Extension"
@@ -62,7 +62,9 @@ struct Panel: View {
       }
       // the system shows its own sheet that asks before it downloads
       .translationTask(download) { session in
-        let asked = session.sourceLanguage?.languageCode?.identifier ?? ""
+        let from = session.sourceLanguage?.languageCode?.identifier ?? ""
+        let to = session.targetLanguage?.languageCode?.identifier ?? ""
+        let asked = "\(from)->\(to)"
         do { try await session.prepareTranslation() } catch { now.packFailed = asked }
         await look()
       }
@@ -72,6 +74,8 @@ struct Panel: View {
     do { now.safari = try await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: Self.ext).isEnabled ? .on : .off }
     catch { now.safari = .unknown }
     now.german = await Translator.state(from: "de", to: "tr")
+    now.germanEn = await Translator.state(from: "de", to: "en")
+    now.germanFr = await Translator.state(from: "de", to: "fr")
     now.english = await Translator.state(from: "en", to: "de")
     now.speech = await Ear.state("de")
     now.mend = Mender.state
@@ -86,6 +90,8 @@ struct Panel: View {
     case .safariSettings: openSafariSettings()
     case .youTube: openYouTube()
     case .germanPack: fetchPack("de", "tr")
+    case .germanEnPack: fetchPack("de", "en")
+    case .germanFrPack: fetchPack("de", "fr")
     case .englishPack: fetchPack("en", "de")
     case .speechModel:
       now.speechFailed = false; now.coming = 0
@@ -142,10 +148,9 @@ private struct Names {
   }()
 }
 
-private let amber = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 0.941, green: 0.706, blue: 0.231, alpha: 1) : NSColor(srgbRed: 0.910, green: 0.651, blue: 0.137, alpha: 1) })
-/// amber dark enough to be read as text on a light window
-private let amberText = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 0.949, green: 0.725, blue: 0.278, alpha: 1) : NSColor(srgbRed: 0.541, green: 0.353, blue: 0.031, alpha: 1) })
-private let okText = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 0.345, green: 0.824, blue: 0.522, alpha: 1) : NSColor(srgbRed: 0.082, green: 0.451, blue: 0.220, alpha: 1) })
+/// semantic warning color readable on light and dark macOS windows
+private let warnText = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 0.961, green: 0.773, blue: 0.259, alpha: 1) : NSColor(srgbRed: 0.620, green: 0.400, blue: 0.000, alpha: 1) })
+private let okText = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 0.373, green: 0.816, blue: 0.616, alpha: 1) : NSColor(srgbRed: 0.082, green: 0.451, blue: 0.278, alpha: 1) })
 
 /// The window's content; it shows what it is told and reports which button was pressed
 struct Sheet: View {
@@ -175,7 +180,7 @@ struct Sheet: View {
         .frame(width: 64, height: 64)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
-        Text("Replik").font(.system(.largeTitle, design: .serif).weight(.bold)).accessibilityAddTraits(.isHeader)
+        Text("Replik").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
         Text("Almanca videoda, filmde ve metinde her kelimeye tıkla: anlamını gör, cümlesiyle sakla.")
           .font(.body).foregroundStyle(.secondary).wraps()
       }
@@ -187,10 +192,10 @@ struct Sheet: View {
   private var safari: some View {
     Card {
       HStack(alignment: .firstTextBaseline, spacing: 10) {
-        Text(headline).font(.system(.title2, design: .serif).weight(.semibold)).wraps().accessibilityAddTraits(.isHeader)
+        Text(headline).font(.title2.weight(.semibold)).wraps().accessibilityAddTraits(.isHeader)
         Spacer(minLength: 0)
         if now.safari == .on { Badge("Açık", "checkmark.circle.fill", okText) }
-        if now.safari == .off { Badge("Kapalı", "exclamationmark.circle.fill", amberText) }
+        if now.safari == .off { Badge("Kapalı", "exclamationmark.circle.fill", warnText) }
       }
       switch now.safari {
       case .asking:
@@ -202,21 +207,21 @@ struct Sheet: View {
           .font(.callout).foregroundStyle(.secondary).wraps()
         if now.adHoc { note("Safari’yi kapatıp açınca Replik görünmezse \(names.settings) › \(names.developer) › “\(names.allowUnsigned)” kutusunu yeniden işaretle.") }
         buttons {
-          Button("YouTube’u Safari’de aç") { act(.youTube) }.buttonStyle(AmberButton()).keyboardShortcut(.defaultAction)
+          Button("YouTube’u Safari’de aç") { act(.youTube) }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
           Button("Safari ayarlarını aç") { act(.safariSettings) }.controlSize(.large)
         }
       case .off, .unknown:
         VStack(alignment: .leading, spacing: 8) {
           ForEach(Array(steps.enumerated()), id: \.offset) { i, text in
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-              Text("\(i + 1).").monospacedDigit().foregroundStyle(amberText).fontWeight(.semibold)
+              Text("\(i + 1).").monospacedDigit().foregroundStyle(.secondary).fontWeight(.semibold)
               Text(text).wraps()
             }
             .accessibilityElement(children: .combine)
           }
         }
         if now.adHoc { note("Bu kurulumda Apple sertifikası yok: Safari tamamen kapanınca 2. adım yeniden gerekir.") }
-        buttons { Button("Safari ayarlarını aç") { act(.safariSettings) }.buttonStyle(AmberButton()).keyboardShortcut(.defaultAction) }
+        buttons { Button("Safari ayarlarını aç") { act(.safariSettings) }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction) }
       }
     }
   }
@@ -245,11 +250,19 @@ struct Sheet: View {
     VStack(alignment: .leading, spacing: 8) {
       title("Bu Mac’te")
       Card {
-        translation(now.german, "de", "Almanca → Türkçe çeviri", .germanPack,
+        translation(now.german, "de->tr", "Almanca → Türkçe çeviri", .germanPack,
                     ready: "Türkçe altyazısı olmayan videolar bu Mac’te çevrilir; metin dışarı gönderilmez.",
                     missing: "Bu paket olmadan yalnız videonun kendi Türkçe altyazısı görünür.")
         Divider()
-        translation(now.english, "en", "İngilizce → Almanca çeviri", .englishPack,
+        translation(now.germanEn, "de->en", "Almanca → İngilizce çeviri", .germanEnPack,
+                    ready: "Çeviri dili İngilizce seçildiğinde videolar ve metinler bu Mac’te çevrilir; metin dışarı gönderilmez.",
+                    missing: "Ayarlar’da çeviri dili İngilizce seçiliyse gerekir.")
+        Divider()
+        translation(now.germanFr, "de->fr", "Almanca → Fransızca çeviri", .germanFrPack,
+                    ready: "Çeviri dili Fransızca seçildiğinde videolar ve metinler bu Mac’te çevrilir; metin dışarı gönderilmez.",
+                    missing: "Ayarlar’da çeviri dili Fransızca seçiliyse gerekir.")
+        Divider()
+        translation(now.english, "en->de", "İngilizce → Almanca çeviri", .englishPack,
                     ready: "İngilizce videolara Almanca satır eklenir.",
                     missing: "Yalnız İngilizce videolarda Almanca satır görmek için gerekir.")
         Divider()
@@ -261,12 +274,12 @@ struct Sheet: View {
   }
 
   @ViewBuilder
-  private func translation(_ state: String, _ from: String, _ name: String, _ fetch: Act, ready: String, missing: String) -> some View {
+  private func translation(_ state: String, _ pair: String, _ name: String, _ fetch: Act, ready: String, missing: String) -> some View {
     switch state {
     case "": Part(name, .asking, "")
     case "installed": Part(name, .ready, ready)
     case "supported":
-      Part(name, .missing("İndirilmedi"), now.packFailed == from ? "İndirme tamamlanmadı. İnternet bağlantısını kontrol edip yeniden dene." : missing, button: "Dilleri indir") { act(fetch) }
+      Part(name, .missing("İndirilmedi"), now.packFailed == pair ? "İndirme tamamlanmadı. İnternet bağlantısını kontrol edip yeniden dene." : missing, button: "Dilleri indir") { act(fetch) }
     default: Part(name, .never("Desteklenmiyor"), "Bu Mac bu çeviriyi yapamıyor. Videonun kendi altyazıları yine görünür.")
     }
   }
@@ -328,7 +341,7 @@ struct Sheet: View {
   }
 
   private func title(_ text: String) -> some View {
-    Text(text).font(.system(.headline, design: .serif)).foregroundStyle(Color.secondary).accessibilityAddTraits(.isHeader)
+    Text(text).font(.headline).foregroundStyle(Color.secondary).accessibilityAddTraits(.isHeader)
   }
 
   private func note(_ text: String) -> some View { Text(text).font(.footnote).foregroundStyle(.secondary).wraps() }
@@ -389,29 +402,16 @@ private struct Part: View {
         switch state {
         case .asking: ProgressView().controlSize(.small).accessibilityLabel("Kontrol ediliyor")
         case .ready: Badge("Hazır", "checkmark.circle.fill", okText)
-        case .missing(let word): Badge(word, "arrow.down.circle", amberText)
-        case .off(let word): Badge(word, "exclamationmark.circle", amberText)
+        case .missing(let word): Badge(word, "arrow.down.circle", warnText)
+        case .off(let word): Badge(word, "exclamationmark.circle", warnText)
         case .busy(let word): Badge(word, "clock", .secondary)
         case .never(let word): Badge(word, "minus.circle", .secondary)
         }
       }
       if !text.isEmpty { Text(text).font(.callout).foregroundStyle(.secondary).wraps() }
-      if let progress { ProgressView(value: min(max(progress, 0), 1)).tint(amber).accessibilityLabel("\(name) indiriliyor") }
+      if let progress { ProgressView(value: min(max(progress, 0), 1)).accessibilityLabel("\(name) indiriliyor") }
       if let button { Button(button, action: action).padding(.top, 3).accessibilityLabel("\(button): \(name)") }
     }
-  }
-}
-
-/// The one thing to press: dark ink on amber, which stays readable in both appearances
-private struct AmberButton: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .font(.body.weight(.semibold))
-      .foregroundStyle(Color(red: 0.082, green: 0.071, blue: 0.051))
-      .padding(.horizontal, 16).padding(.vertical, 7)
-      .background(amber, in: .rect(cornerRadius: 8, style: .continuous))
-      .opacity(configuration.isPressed ? 0.8 : 1)
-      .contentShape(.rect)
   }
 }
 

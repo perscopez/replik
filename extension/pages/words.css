@@ -26,7 +26,7 @@
 .w-body > .w-grp:first-child, .w-dict > .w-grp:first-child { margin-top: 4px; }
 .w-list { display: grid; }
 .w-entry { border-bottom: 1px solid var(--line); transition: background-color .14s; }
-.w-entry.picked { background: light-dark(rgb(232 166 35 / .09), rgb(240 180 59 / .10)); }
+.w-entry.picked { background: color-mix(in srgb, var(--mark) 6%, transparent); }
 .w-row {
   width: 100%;
   display: grid;
@@ -59,9 +59,9 @@
   white-space: nowrap;
 }
 .w-mark.is-ok { color: var(--dim); }
-.w-mark.is-warn { color: var(--mark-ink); font-weight: 600; }
+.w-mark.is-warn { color: var(--hl-ink); font-weight: 600; }
 .w-mark.is-gone { color: var(--cue); }
-.w-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mark); flex: none; }
+.w-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hl); flex: none; }
 .w-tr {
   font: 400 15.5px/1.42 var(--body);
   color: var(--ink);
@@ -70,8 +70,7 @@
 }
 .w-tr.is-dim { color: var(--dim); }
 .w-ex {
-  font: 400 14px/1.42 var(--head);
-  font-style: italic;
+  font: 400 13.5px/1.42 var(--body);
   color: var(--dim);
   max-width: 68ch;
   white-space: nowrap;
@@ -126,8 +125,7 @@
 .w-gpic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .w-gpic.is-plain { display: grid; place-items: center; padding: 12px; color: var(--dim); }
 .w-gplain {
-  font: 400 13.5px/1.38 var(--head);
-  font-style: italic;
+  font: 400 13.5px/1.4 var(--body);
   text-align: center;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -149,7 +147,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.w-gtr.is-warn { color: var(--mark-ink); }
+.w-gtr.is-warn { color: var(--hl-ink); }
 .w-gal > .w-detail { grid-column: 1 / -1; border-radius: 12px; border: 1px solid var(--line); }
 
 /* Dictionary lookup when searched word is not in the list */
@@ -190,8 +188,8 @@
   border-radius: 99px;
   display: grid;
   place-items: center;
-  background: rgb(16 14 11 / .70);
-  border: 1.5px solid rgb(255 248 235 / .72);
+  background: rgb(14 16 20 / .72);
+  border: 1.5px solid rgb(255 255 255 / .72);
   color: transparent;
   transition: background-color .14s, border-color .14s, color .14s;
 }
@@ -253,8 +251,8 @@
   bottom: 8px;
   padding: 2px 6px;
   border-radius: 6px;
-  background: rgb(12 10 8 / .84);
-  color: #f6f1e8;
+  background: rgb(14 16 20 / .84);
+  color: #f5f6f8;
   font: 600 12.5px/1.25 var(--body);
   font-variant-numeric: tabular-nums;
 }
@@ -311,7 +309,7 @@
 .wg-title { font: 700 20px/1.25 var(--head); letter-spacing: -.012em; color: var(--ink); }
 .wg-status { font: 400 14.5px/1.48 var(--body); color: var(--dim); max-width: 56ch; font-variant-numeric: tabular-nums; }
 .wg-status.is-err { color: var(--cue); }
-.wg-status.is-warn { color: var(--mark-ink); }
+.wg-status.is-warn { color: var(--hl-ink); }
 .wg-note { font: 400 12.5px/1.4 var(--body); color: var(--soft); overflow-wrap: anywhere; }
 .wg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
 .wg-form { display: grid; gap: 10px; max-width: 380px; margin-top: 2px; }
@@ -320,9 +318,6 @@
 .wg-code { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .wg-err { font: 500 13.5px/1.4 var(--body); color: var(--cue); }
 .wg-info { font: 500 13.5px/1.4 var(--body); color: var(--n); }
-.sdot { width: 9px; height: 9px; border-radius: 50%; background: var(--soft); flex: none; }
-.sdot.ok { background: var(--n); }
-.sdot.warn { background: var(--mark); }
 
 @media (any-hover: hover) {
   .w-row:hover { background: color-mix(in srgb, var(--sunk) 55%, transparent); }

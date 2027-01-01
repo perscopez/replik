@@ -1,4 +1,4 @@
-/* Zeile: links between words, including across subtitle lines. Grammar index: tools/dict/bund.mjs. */
+/* Replik: links between words, including across subtitle lines. Grammar index: tools/dict/bund.mjs. */
 (function (Z) {
   'use strict';
 

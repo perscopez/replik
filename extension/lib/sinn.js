@@ -1,4 +1,4 @@
-/* Zeile: which of the meanings of a word is the one in this sentence? Looks for it in the Turkish line that belongs to it.
+/* Replik: which of the meanings of a word is the one in this sentence? Looks for it in the Turkish line that belongs to it.
    Turkish words change a lot (taşınmak -> taşındı, kitap -> kitabı, ağız -> ağzı); -1 whenever it is not sure. */
 (function (Z) {
   'use strict';

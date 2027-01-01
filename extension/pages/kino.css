@@ -1,4 +1,4 @@
-/* Replik: a dark screening room in both themes. */
+/* Replik: local video & audio player (dark canvas in both themes). */
 :root.kino-room { color-scheme: dark; font-variant-numeric: tabular-nums; }
 #kino { width: min(100%, 1720px); max-width: none; padding: 0 clamp(14px, 2.4vw, 36px) 40px; margin-inline: auto; }
 .kino-head { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; border-bottom: 1px solid var(--rule); margin-bottom: clamp(18px, 3vw, 36px); }
@@ -20,7 +20,7 @@
 .kino-tile strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 600; }
 .kino-tile > small { font-size: 12.5px; color: var(--dim); }
 .kino-tile .r-cover { margin-bottom: 4px; }
-.kino-tile .r-cover > small { font-size: 12.5px; background: rgb(12 10 8 / .9); }
+.kino-tile .r-cover > small { font-size: 12.5px; background: rgb(14 16 20 / .9); }
 .kino-letter { font: 400 44px/1 var(--head); color: var(--dim); }
 .kino-recent + .act { margin-top: 16px; }
 .kino-items { margin: 0; padding: 0; list-style: none; overflow: visible; }
@@ -39,25 +39,25 @@
 #kino [hidden] { display: none; }
 .kino-deck { --screen-h: min(67dvh, 720px); margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 16px; align-items: start; }
 .kino-screen, .kino-deck > #zeile-meter, .kino-deck > #zeile-panel, .kino-resume, .kino-ear, .kino-next, .kino-storage { grid-column: 1; min-width: 0; }
-.kino-box { position: relative; width: min(100%, var(--picture-w)); aspect-ratio: var(--kino-ratio); margin-inline: auto; background: #0c0b0a; border-radius: 12px; isolation: isolate; container-type: inline-size; }
+.kino-box { position: relative; width: min(100%, var(--picture-w)); aspect-ratio: var(--kino-ratio); margin-inline: auto; background: #0c0d10; border-radius: 12px; isolation: isolate; container-type: inline-size; }
 .kino-screen { --kino-ratio: 1.777778; --picture-w: calc(var(--screen-h) * var(--kino-ratio)); }
 .kino-box #zeile-stage { --room: 100cqw; }
 .kino-screen:is(:fullscreen, :-webkit-full-screen):not(.kino-quiet) #zeile-stage,
 .kino-screen:is(:fullscreen, :-webkit-full-screen):has(.kino__controls:focus-within) #zeile-stage { --kino-lift: var(--kino-bars, 0px); }
 .kino-box:focus:not(:focus-visible) { outline: none; }
 .kino-media { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; border-radius: inherit; }
-.kino-cover { position: absolute; inset: 0; display: grid; place-content: center; gap: 9px; text-align: center; padding: 0 24px; border-radius: inherit; background: #141311; }
+.kino-cover { position: absolute; inset: 0; display: grid; place-content: center; gap: 9px; text-align: center; padding: 0 24px; border-radius: inherit; background: #14161a; }
 .kino-cover .eyebrow { margin: 0; color: var(--dim); }
 .kino-cover strong { font: 600 clamp(24px, 4vw, 46px)/1.12 var(--head); overflow-wrap: anywhere; }
 .kino__controls { width: min(100%, max(420px, var(--picture-w))); margin-inline: auto; padding: 4px 0 0; }
-.kino-screen:is(:fullscreen, :-webkit-full-screen) .kino__controls { position: absolute; z-index: 4; inset: auto 0 0; padding: 8px 16px; background: rgb(12 11 10 / .94); transition: opacity .17s; }
+.kino-screen:is(:fullscreen, :-webkit-full-screen) .kino__controls { position: absolute; z-index: 4; inset: auto 0 0; padding: 8px 16px; background: rgb(14 16 20 / .94); transition: opacity .17s; }
 .kino-quiet .kino__controls:not(:focus-within) { opacity: 0; pointer-events: none; }
 .kino-timeline { display: flex; align-items: center; gap: 5px; }
 .kino-progress { position: relative; height: 22px; flex: 1; min-width: 0; display: flex; align-items: center; }
-.kino-buffer { position: absolute; inset: auto 0; height: 4px; border-radius: 8px; background: linear-gradient(to right, var(--mark) var(--at, 0%), #a69d90 var(--at, 0%) max(var(--at, 0%), var(--buf, 0%)), #5f5a53 max(var(--at, 0%), var(--buf, 0%))); }
+.kino-buffer { position: absolute; inset: auto 0; height: 4px; border-radius: 8px; background: linear-gradient(to right, var(--hl) var(--at, 0%), #9ca3af var(--at, 0%) max(var(--at, 0%), var(--buf, 0%)), #4b5260 max(var(--at, 0%), var(--buf, 0%))); }
 .kino-seek { appearance: none; -webkit-appearance: none; z-index: 1; margin: 0; width: 100%; height: 22px; background: transparent; cursor: pointer; }
-.kino-seek::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--mark); }
-.kino-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--mark); }
+.kino-seek::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--hl); }
+.kino-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--hl); }
 .kino-peek { position: absolute; pointer-events: none; z-index: 3; inset: 100% auto auto 0; display: grid; gap: 4px; max-width: min(100%, 350px); padding: 7px 10px; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule-strong); font-size: 14px; overflow-wrap: anywhere; }
 .kino-peek span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .kino-keys, .kino-group { display: flex; align-items: center; gap: 3px; min-width: 0; }
@@ -69,7 +69,7 @@
 .kino-volume { width: clamp(28px, 4vw, 62px); margin: 0 3px; accent-color: var(--mark); }
 .kino-tools .r-pick select { height: 34px; max-width: 124px; padding-inline: 7px 24px; }
 .kino-tools .r-pick > svg { right: 5px; }
-.kino-screen:is(:fullscreen, :-webkit-full-screen) { width: 100%; height: 100%; background: #0c0b0a; display: grid; place-items: center; }
+.kino-screen:is(:fullscreen, :-webkit-full-screen) { width: 100%; height: 100%; background: #0c0d10; display: grid; place-items: center; }
 .kino-screen:is(:fullscreen, :-webkit-full-screen) .kino-box { width: min(100%, calc(100dvh * var(--kino-ratio))); border-radius: 0; }
 .kino-screen:is(:fullscreen, :-webkit-full-screen) .kino-peek { inset-block: auto 100%; }
 #kino:has(.kino-no-text) #zeile-stage { visibility: hidden; }

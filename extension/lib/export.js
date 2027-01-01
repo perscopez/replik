@@ -139,7 +139,7 @@ h1, h2, p { margin: 0; }
 body:has(#ex:not(:checked)) .ex { display: none; }
 .sheet { max-width: 210mm; margin: 0 auto; padding: 14mm; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4pt 16pt; padding-bottom: 8pt; border-bottom: 1.5pt solid #111; }
-header h1 { font: 700 22pt/1.15 ui-serif, "New York", "Iowan Old Style", Georgia, serif; letter-spacing: -.015em; }
+header h1 { font: 700 22pt/1.15 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.02em; }
 header .info { display: flex; flex-wrap: wrap; gap: 4pt 14pt; color: #444; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
 header .key { display: inline-flex; align-items: center; gap: 4pt; }
 .shape { display: block; width: 7.5pt; height: 7.5pt; }
@@ -150,13 +150,13 @@ span.m { color: var(--m); } span.f { color: var(--f); } span.n { color: var(--n)
 .entry + .entry { margin-left: 4%; }
 .shapes { position: absolute; left: 0; top: 4.5pt; display: grid; gap: 2pt; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 7pt; }
-.hw { font: 700 14pt/1.2 ui-serif, "New York", "Iowan Old Style", Georgia, serif; }
+.hw { font: 700 13.5pt/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
 .hw .art { font-weight: 500; }
 .hw small { font: 400 9pt/1 -apple-system, system-ui, sans-serif; color: #555; }
 .meta { font-size: 9pt; color: #555; }
 .tr { margin-top: 2pt; font-size: 11pt; font-weight: 600; }
 .ex { margin-top: 4pt; }
-.ex-de { font: 400 9.5pt/1.4 ui-serif, "New York", "Iowan Old Style", Georgia, serif; color: #222; }
+.ex-de { font: 400 9.5pt/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #222; }
 .ex-de u { font-weight: 700; text-decoration: none; }
 .ex-tr { margin-top: 1pt; font-size: 8.5pt; color: #555; }
 .note { margin-top: 3pt; font-size: 8.5pt; color: #444; white-space: pre-line; }

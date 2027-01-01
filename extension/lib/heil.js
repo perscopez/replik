@@ -1,4 +1,4 @@
-/* Zeile: repairs subtitle files made by scanning, by hand or by a machine. Only what can be proven: a word the dictionary knows is
+/* Replik: repairs subtitle files made by scanning, by hand or by a machine. Only what can be proven: a word the dictionary knows is
    never touched, a new spelling has to be the only one the dictionary knows, and in doubt the line stays as it was. */
 (function (Z) {
   'use strict';
