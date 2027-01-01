@@ -32,7 +32,7 @@
     function update() {
       const s = app.S, state = { settings: s, saved: { [Z.key('Abend', 'nm')]: 'wait' }, known: {}, garden: {} };
       stage.classList.toggle('top', s.place === 'top');
-      host.style.setProperty('--size', s.size || 1);
+      host.style.setProperty('--replik-size', s.size || 1);
       de.classList.toggle('melt', s.de !== 'full'); de.classList.toggle('all', s.de === 'hide');
       const words = LINE.map(([t, word, cls, rank]) => h('span', { className: Z.wordClass({ c: [[0]] }, [[word, cls, rank]], state) }, t));
       de.replaceChildren(...words.flatMap((w, i) => i ? [' ', w] : [w]), '.');

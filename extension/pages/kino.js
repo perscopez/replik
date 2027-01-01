@@ -285,7 +285,7 @@
   // The shared subtitle tools live in a shadow root and can be wider than the film.
   const fitStage = new MutationObserver(rows => {
     for (const row of rows) for (const el of row.addedNodes) if (el.id === 'zeile-stage' && el.shadowRoot && !el.shadowRoot.querySelector('.kino-fit')) {
-      el.shadowRoot.append(h('style.kino-fit', {}, ':host(:not(.dock)) .stage:not(.top) { transform: translateY(calc(-1 * var(--kino-lift, 0px))) !important; } .tools { max-width: calc(var(--room, 100vw) - 44px); width: max-content; flex-wrap: wrap; justify-content: center; } .tools::after { inset-inline: -8px; }'));
+      el.shadowRoot.append(h('style.kino-fit', {}, ':host(:not(.dock)) .stage:not(.top) { transform: translateY(calc(-1 * var(--kino-lift, 0px))) !important; } .tools { max-width: calc(var(--replik-room, 100vw) - 44px); width: max-content; flex-wrap: wrap; justify-content: center; } .tools::after { inset-inline: -8px; }'));
     }
   });
   fitStage.observe(box, { childList: true });

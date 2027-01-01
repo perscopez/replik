@@ -1303,8 +1303,26 @@
   }
 
   /* ---------- the line over the video ---------- */
-  let moved = false, mx = -1, my = -1;                                  // after a tap the browser makes up mouse events; they are no hovering
-  listen(window, 'mousemove', e => { moved = !Z.finger && (e.screenX !== mx || e.screenY !== my); mx = e.screenX; my = e.screenY; }, { capture: true, passive: true });
+  let moved = false, mx = -1, my = -1, mcx = -1, mcy = -1, px = -1, py = -1, pcx = -1, pcy = -1, stageMutAt = 0;  // after a tap or layout change WebKit makes up 0px mouse events; they are no hovering
+  const isSamePt = (x, y, cx, cy, lx, ly, lcx, lcy, e) => lx >= 0 && x === lx && y === ly && cx === lcx && cy === lcy && !(e.movementX || e.movementY);
+  const eatFakeMove = (same, e) => {
+    // WebKit dispatches a synthetic 0px mousemove/pointermove after subtitle DOM or scroll changes, waking custom fullscreen controls.
+    if (WEB && same && !e.buttons && stage && V && V.status === 'ok' && performance.now() - stageMutAt < 650) {
+      e.stopImmediatePropagation();
+    }
+  };
+  listen(window, 'mousemove', e => {
+    const same = isSamePt(e.screenX, e.screenY, e.clientX, e.clientY, mx, my, mcx, mcy, e);
+    moved = !Z.finger && !same;
+    mx = e.screenX; my = e.screenY; mcx = e.clientX; mcy = e.clientY;
+    eatFakeMove(same, e);
+  }, { capture: true });
+  listen(window, 'pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const same = isSamePt(e.screenX, e.screenY, e.clientX, e.clientY, px, py, pcx, pcy, e);
+    px = e.screenX; py = e.screenY; pcx = e.clientX; pcy = e.clientY;
+    eatFakeMove(same, e);
+  }, { capture: true });
   /** a small embedded player has no room beside the word: there the card takes the player. A video smaller than a thumbnail has no room for the line; the panel keeps the text */
   const SMALL = ':host { z-index: 2147483000; } :host(:is(.card-open, .more)) { z-index: 2147483010; } :host(.tight) .card:not(.inline-card, .sheet) { left: max(6px, calc(50% - 190px)) !important; top: 6px !important; width: min(380px, calc(100% - 12px)) !important; max-width: none !important; height: calc(100% - 12px) !important; max-height: none !important; } :host(.tiny) .box { display: none; }';
   function makeStage() {
@@ -1379,7 +1397,7 @@
     /** the settings of the line, open or shut */
     function more(on) {
       if (optsEl.hidden === !on) return;
-      if (on && !dock) { const o = host.getBoundingClientRect(), b = box.getBoundingClientRect(); optsEl.style.setProperty('--room', Math.max(120, (st.settings.place === 'top' ? o.bottom - b.bottom : b.top - o.top) - 66) + 'px'); }
+      if (on && !dock) { const o = host.getBoundingClientRect(), b = box.getBoundingClientRect(); optsEl.style.setProperty('--replik-room', Math.max(120, (st.settings.place === 'top' ? o.bottom - b.bottom : b.top - o.top) - 66) + 'px'); }
       optsEl.hidden = !on; box.classList.toggle('more', on); host.classList.toggle('more', on); bMore.classList.toggle('on', on); bMore.setAttribute('aria-expanded', String(on));
       if (!on && root.activeElement && optsEl.contains(root.activeElement)) bMore.focus();
       if (on) look0();
@@ -1488,6 +1506,7 @@
 
     function show(i, t) {
       if (V.shown !== i) {
+        stageMutAt = performance.now();
         V.shown = i; spots = null; lastY = null; bar._k = -2; bar.classList.remove('go'); bar.style.opacity = 0;
         if (tipFor) hideTip();
         box.classList.toggle('empty', i < 0);
@@ -1501,6 +1520,7 @@
       if (i >= 0) voice(V.units[i], t);
     }
     function trLine() {
+      stageMutAt = performance.now();
       const u = V && V.shown >= 0 && V.units[V.shown], tx = u && V.tr[V.shown] || '', mode = st.settings.tr, list = mode === 'new', due = u && !tx && !u.x && V.trKind === 'auto';
       tr.lang = list ? 'tr' : (V && V.trLang || targetLang());
       tr.className = 'tr' + (mode === 'blur' ? ' blur' : list || due ? ' gl' : '');
@@ -1508,7 +1528,7 @@
       tr.hidden = !u || mode === 'hide' || !list && !tx && !due;
       tr.title = !list && V && autoTr(V, V.shown) ? Z.isChrome ? 'Otomatik çeviri (cihazda)' : 'Otomatik çeviri (Apple, cihazın içinde)' : '';
       const b = dock && optsEl.hidden ? Math.min(230, box.offsetHeight) : 0;
-      if (b > high) box.style.setProperty('--keep', (high = b) + 'px');
+      if (b > high) box.style.setProperty('--replik-keep', (high = b) + 'px');
       fit();
     }
     /** the new words of a line with their meaning: help that does not translate the sentence */
@@ -1535,7 +1555,7 @@
       }
       const shut = !tr.hidden && !!(how && !(s.tr === 'new' && how === 'new') || !tr.firstChild);
       tr.classList.toggle('shut', shut);
-      box.style.setProperty('--fold', shut && !dock ? tr.offsetTop + tr.offsetHeight - de.offsetTop - de.offsetHeight + 'px' : '0px');
+      box.style.setProperty('--replik-fold', shut && !dock ? tr.offsetTop + tr.offsetHeight - de.offsetTop - de.offsetHeight + 'px' : '0px');
     }
     /** the plate is as wide as its widest line and no wider */
     function hug() {
@@ -1550,7 +1570,7 @@
     const fit = () => { hug(); melt(true); };
     /** under the picture nothing may jump: the line keeps the height it once needed, until its width or its letters change */
     let high = 0;
-    const loose = () => { high = 0; box.style.removeProperty('--keep'); };
+    const loose = () => { high = 0; box.style.removeProperty('--replik-keep'); };
     /** The control strip of a player nobody knows: buttons, scrubbers, timestamps, watermarks or shadow-DOM controls across the foot of the video.
      *  Returns { top, shown } or null when there are no DOM controls (e.g. native <video controls>). */
     const SKIP_TAG = /^(?:SCRIPT|STYLE|LINK|META|NOSCRIPT|VIDEO|AUDIO|SOURCE|TRACK|OPTION|TEMPLATE)$/;
@@ -1733,7 +1753,7 @@
       melt();
       host.classList.toggle('paused', !!video && video.paused && !card.isOpen && !keysOpen);
       const p = player(); if (!p || over || card.isOpen || keysOpen || dock) return;
-      if (Z.phone) { const f = Z.phone.foot(); if (f) host.style.setProperty('--lift', f + 'px'); host.classList.toggle('ctl', f > 0); return; }
+      if (Z.phone) { const f = Z.phone.foot(); if (f) host.style.setProperty('--replik-lift', f + 'px'); host.classList.toggle('ctl', f > 0); return; }
       if (WEB) {
         const r = host.getBoundingClientRect();
         const liftFor = (topPx, fallbackPx) => {
@@ -1749,7 +1769,7 @@
           const shown = active || !!(extra && extra.shown);
           const top = Math.min(active ? barTop : Infinity, extra && extra.shown ? extra.top : Infinity);
           const fb = c && c.offsetHeight ? c.offsetHeight + 12 : fallbackPx;
-          host.style.setProperty('--lift', liftFor(top, fb) + 'px');
+          host.style.setProperty('--replik-lift', liftFor(top, fb) + 'px');
           host.classList.toggle('ctl', shown);
         };
         if (p.classList.contains('jwplayer')) return knownBar('.jw-controlbar', !p.classList.contains('jw-flag-user-inactive') && !p.classList.contains('jw-state-idle'), 54);
@@ -1759,7 +1779,7 @@
         const strip = r.height > 0 ? footStrip(p, r) : null;
         // the plate already stands 5% above the foot: only the rest of the way to 14px over the strip is added
         const fallback = video && video.controls ? Math.round(Math.max(24, 68 - r.height * .05)) : 56;
-        host.style.setProperty('--lift', (strip ? liftFor(strip.top, fallback) : fallback) + 'px');
+        host.style.setProperty('--replik-lift', (strip ? liftFor(strip.top, fallback) : fallback) + 'px');
         host.classList.toggle('ctl', strip ? strip.shown : !!video && (video.paused || p.matches(':hover')));
         return;
       }
@@ -1772,12 +1792,12 @@
         const measured = pr.height > 0 && cr.height > 0 && pr.bottom > top ? Math.round(pr.bottom - top) : 0;
         if (measured > ch && measured < pr.height * 0.4) ch = measured;
       }
-      host.style.setProperty('--lift', (ch > 0 ? ch + 6 : 48) + 'px');
+      host.style.setProperty('--replik-lift', (ch > 0 ? ch + 6 : 48) + 'px');
       host.classList.toggle('ctl', !p.classList.contains('ytp-autohide'));
     }
     function look0() {
       const s = st.settings, now = s.place + s.size;
-      wrap.classList.toggle('top', s.place === 'top'); host.style.setProperty('--size', s.size);
+      wrap.classList.toggle('top', s.place === 'top'); host.style.setProperty('--replik-size', s.size);
       bLoop.classList.toggle('on', looping); bLoop.setAttribute('aria-pressed', String(looping));
       const row = (o, text, on) => { o.b.textContent = text; o.el.classList.toggle('on', !!on); };
       row(oSlow, slow ? fmtSlow(Number(s.slowRate) || 0.75) : 'kapalı', slow); row(oStop, s.autoPause ? 'açık' : 'kapalı', s.autoPause);
@@ -2095,7 +2115,8 @@
     if (!V) return;
     draw();
     if (stage) { stage.lift(); tick(); }
-    fsSettle = setTimeout(() => { if (!V) return; draw(); if (stage) { stage.lift(); tick(); } }, 200);
+    if (!fsEl() && panel && V.cur >= 0) panel.current(V.cur, true);
+    fsSettle = setTimeout(() => { if (!V) return; draw(); if (stage) { stage.lift(); tick(); } if (!fsEl() && panel && V.cur >= 0) panel.current(V.cur, true); }, 200);
   };
   listen(doc, 'fullscreenchange', onFs);
   listen(doc, 'webkitfullscreenchange', onFs);

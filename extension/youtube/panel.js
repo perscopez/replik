@@ -100,7 +100,7 @@
   Z.makePanel = function (app) {
     const host = h('div', { id: 'zeile-panel' }), root = host.attachShadow({ mode: 'open' });
     // another site has no column to fill: a panel that only says why there are no lines is as tall as what it says
-    Z.useStyle(root, 'panel', 'list', 'card', 'form', ':host(.web-panel:not(.phone)) .panel.bare:not(.shut) { height: auto; max-height: var(--tall, min(580px, 70vh)); } :host(.web-panel:not(.phone)) .panel.bare .view { flex: 0 1 auto; }');
+    Z.useStyle(root, 'panel', 'list', 'card', 'form', ':host(.web-panel:not(.phone)) .panel.bare:not(.shut) { height: auto; max-height: var(--replik-tall, min(580px, 70vh)); } :host(.web-panel:not(.phone)) .panel.bare .view { flex: 0 1 auto; }');
     let tab = 'text', shut = false, drawerOn = false, drawerTo = null, drawerClose = null, rows = [], of = null, drawn = '', follow = true, seen = null, list = null, seek = null, syncUi = null;           // list, seek, syncUi: of the text tab
     let wQuery = '', wSort = 'rank', only = 'all', subs = false, asked = !Z.phone;                       // subs: the subtitle settings are open; asked: the search row is on show
 
@@ -460,6 +460,7 @@
     let gliding = 0;
     function halt() { if (performance.now() < gliding) { const y = view.scrollTop; view.hidden = true; void view.offsetHeight; view.hidden = false; view.scrollTop = y; } gliding = 0; }
     function align(r, force) {
+      if ((doc.fullscreenElement || doc.webkitFullscreenElement) && !drawerOn) return;
       if (!r || shut || tab !== 'text' || !follow || !app.st.settings.follow || r.el.hidden || find.input.value.trim() || !view.clientHeight) return;
       if (list.contains(root.activeElement) && root.activeElement.matches(':focus-visible')) return;              // the video does not pull the lines from under the keyboard
       const inset = Math.max(8, Math.min(view.clientHeight * .4 - r.el.offsetHeight / 2, view.clientHeight - r.el.offsetHeight));

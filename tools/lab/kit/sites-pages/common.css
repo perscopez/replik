@@ -1,4 +1,5 @@
 /* Stand-in pages: a plain film site. Replik's hosts must sit well in it without any help from the page. */
+@property --lift { syntax: "<number>"; inherits: true; initial-value: 1; }
 :root { color-scheme: light dark; --bg: #fff; --ink: #1b1b1f; --line: #d9d9de; }
 @media (prefers-color-scheme: dark) { :root { --bg: #141417; --ink: #ececf0; --line: #34343b; } }
 * { box-sizing: border-box; }

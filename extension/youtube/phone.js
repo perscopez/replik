@@ -69,7 +69,7 @@
       want = true;
       const to = doc.querySelector('ytm-watch .watch-below-the-player'); if (!to) return null;
       if (block.parentNode !== to) to.prepend(block);
-      block.style.setProperty('--top', Math.round(block.getBoundingClientRect().top + scrollY) + 'px');
+      block.style.setProperty('--replik-top', Math.round(block.getBoundingClientRect().top + scrollY) + 'px');
       return block;
     },
     lost: () => want && !block.isConnected,

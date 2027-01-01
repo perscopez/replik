@@ -327,8 +327,8 @@
       el.classList.toggle('left', aside && left > right);
       if (dock) {
         el.style.removeProperty('left'); el.style.removeProperty('top'); el.style.removeProperty('max-height'); el.style.removeProperty('max-width');
-        el.style.setProperty('--free', Math.max(0, free) + 'px');
-        el.style.setProperty('--free-x', Math.max(left, right) + 'px');
+        el.style.setProperty('--replik-free', Math.max(0, free) + 'px');
+        el.style.setProperty('--replik-free-x', Math.max(left, right) + 'px');
       } else Z.place(el, at, origin?.() || { left: 0, top: 0 }, bounds?.() || { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
       if (scWatch) scWatch.sync();
     }

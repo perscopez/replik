@@ -14,7 +14,7 @@ html[data-zeile] .fluid_subtitles_container { display: none !important; }
 html[data-zeile] video::cue { color: transparent !important; background: transparent !important; text-shadow: none !important; }
 
 /* m.youtube.com held upright: line and list under the picture (phone.js). */
-#zeile-phone { display: flex; flex-direction: column; position: relative; z-index: 0; height: max(410px, calc(100svh - var(--top, 267px) - 28px)); }
+#zeile-phone { display: flex; flex-direction: column; position: relative; z-index: 0; height: max(410px, calc(100svh - var(--replik-top, 267px) - 28px)); }
 #zeile-phone:not(:has(> #zeile-panel:not(.shut))) { height: auto; }
 
 /* m.youtube.com held sideways. An iPhone's full screen shows the bare video and nothing else, so the picture fills the window here, with the
