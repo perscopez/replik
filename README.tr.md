@@ -2,12 +2,12 @@
 
 **İzlerken Almanca öğren.** YouTube’da, bir film veya dizi sitesinde ya da bilgisayarındaki bir videoda altyazının üstüne gel. Replik, kelimenin o cümlede ne anlama geldiğini gösterir.
 
-[**Sesli izle · 0:26**](docs/media/replik-tr.mp4) · [Altyazı](docs/media/replik-tr.vtt) · [Kurulum](#kurulum) · [Özellik turu](TOUR.tr.md) · [English](README.md)
+[**Filmi izle · 0:26**](https://perscopez.github.io/replik/tr.mp4) · [Kurulum](#kurulum) · [Özellik turu](TOUR.tr.md) · [English](README.md)
 
-<a href="docs/media/replik-tr.mp4">
+<a href="https://perscopez.github.io/replik/tr.mp4">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/replik-tr-still.webp">
-    <img src="docs/media/replik-tr.webp" width="100%" alt="Replik, altyazıdaki Ruf ve an parçalarını birlikte gösteriyor. Kaydedilen cümle Wortgarten’da alıştırmaya dönüşüyor. Türkçe filmi aç.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://perscopez.github.io/replik/replik-tr-still.webp">
+    <img src="https://perscopez.github.io/replik/replik-tr.webp" width="100%" alt="Replik, altyazıdaki Ruf ve an parçalarını birlikte gösteriyor. Kaydedilen cümle Wortgarten’da alıştırmaya dönüşüyor. Türkçe filmi aç.">
   </picture>
 </a>
 
@@ -19,13 +19,13 @@ Replik, **Safari ve Chrome** için bir tarayıcı uzantısı. Menüler Türkçe.
 
 | 1. **Ruf** üzerine gel | 2. **anrufen** fiilini kaydet | 3. Boşluğa **Ruf** yaz |
 | :---: | :---: | :---: |
-| ![Altyazıda Ruf ve an birlikte vurgulanıyor](docs/media/film-tr.webp) | ![Kelime kartında çekimler ve filmdeki cümle](docs/media/card-tr.webp) | ![Wortgarten aynı cümlede Ruf cevabını kabul ediyor](docs/media/exercise-tr.webp) |
+| ![Altyazıda Ruf ve an birlikte vurgulanıyor](https://perscopez.github.io/replik/film-tr.webp) | ![Kelime kartında çekimler ve filmdeki cümle](https://perscopez.github.io/replik/card-tr.webp) | ![Wortgarten aynı cümlede Ruf cevabını kabul ediyor](https://perscopez.github.io/replik/exercise-tr.webp) |
 
 Replik fiilin iki parçasını birlikte gösterir. Kartı aç, telaffuzu dinle, çekimlere bak ve kelimeyi cümlesiyle kaydet. [Wortgarten](https://github.com/perscopez/wortgarten-showcase) bağlıysa aynı replik bu kez karşına bir soruyla çıkar: **___ mich an!**
 
 ## Nerede kullanabilirsin?
 
-![Aynı Almanca replik YouTube’da, bir film sitesinde, dizi sitesinde ve bilgisayardan açılan videoda](docs/media/where-tr.webp)
+![Aynı Almanca replik YouTube’da, bir film sitesinde, dizi sitesinde ve bilgisayardan açılan videoda](https://perscopez.github.io/replik/where-tr.webp)
 
 - **YouTube ve uyumlu film/dizi sitelerinde:** `S` ile repliği tekrarla, `Shift + S` ile yavaşlat, `P` ile konuşma metnini aç. Uzantının siteye ve oynatıcıya erişebilmesi gerekir. Filmdeki siteler örnek olarak tasarlandı.
 - **Kendi videolarında:** **Film aç** ile dosyanı seç. Gömülü altyazıyı kullan ya da SRT veya VTT ekle. Hangi dosyaların oynatılacağı tarayıcının kodek desteğine bağlı.

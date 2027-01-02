@@ -2,12 +2,12 @@
 
 **Learn German while you watch.** Point at a word in the subtitles on YouTube, a movie or TV site, or a video on your computer. Replik shows what it means in that line.
 
-[**Watch with sound · 0:26**](docs/media/replik-en.mp4) · [Captions](docs/media/replik-en.vtt) · [Install](#installation) · [Feature tour](TOUR.md) · [Türkçe](README.tr.md)
+[**Watch · 0:26**](https://perscopez.github.io/replik/en.mp4) · [Install](#installation) · [Feature tour](TOUR.md) · [Türkçe](README.tr.md)
 
-<a href="docs/media/replik-en.mp4">
+<a href="https://perscopez.github.io/replik/en.mp4">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/replik-en-still.webp">
-    <img src="docs/media/replik-en.webp" width="100%" alt="Replik links Ruf and an in a subtitle, saves the line and sends it to a Wortgarten exercise. Play the English film.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://perscopez.github.io/replik/replik-en-still.webp">
+    <img src="https://perscopez.github.io/replik/replik-en.webp" width="100%" alt="Replik links Ruf and an in a subtitle, saves the line and sends it to a Wortgarten exercise. Play the English film.">
   </picture>
 </a>
 
@@ -19,13 +19,13 @@ Replik is a **Safari and Chrome extension** for Turkish speakers learning German
 
 | 1. Point at **Ruf** | 2. Save **anrufen** | 3. Recall **Ruf** |
 | :---: | :---: | :---: |
-| ![Ruf and an light up together over the video](docs/media/film-en.webp) | ![Word card with the verb forms and the original sentence](docs/media/card-en.webp) | ![Wortgarten accepts Ruf in the same sentence](docs/media/exercise-en.webp) |
+| ![Ruf and an light up together over the video](https://perscopez.github.io/replik/film-en.webp) | ![Word card with the verb forms and the original sentence](https://perscopez.github.io/replik/card-en.webp) | ![Wortgarten accepts Ruf in the same sentence](https://perscopez.github.io/replik/exercise-en.webp) |
 
 Replik highlights both halves of the verb. Open the card to hear the word, check its forms and save the sentence. With [Wortgarten](https://github.com/perscopez/wortgarten-showcase) connected, that same line becomes a question: **___ mich an!**
 
 ## Where can I use it?
 
-![The same line on YouTube, a movie site, a TV series site and a local video in Replik](docs/media/where-en.webp)
+![The same line on YouTube, a movie site, a TV series site and a local video in Replik](https://perscopez.github.io/replik/where-en.webp)
 
 - **YouTube and compatible streaming sites:** replay one line with `S`, slow it down with `Shift + S`, or open the transcript with `P`. The extension needs access to the site and its player. The sites in the film are illustrative.
 - **Your own files:** choose **Film aç** to open a video. Use an embedded subtitle track or add an SRT or VTT file. Playback depends on the browser’s codec support.

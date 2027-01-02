@@ -2,9 +2,9 @@
 
 [← Replik](README.tr.md) · [English](TOUR.md) · [Defter](#4-replik-defteri) · [Kısayollar](#klavye-kısayolları) · [Kurulum](README.tr.md#kurulum)
 
-[26 saniyelik filmde](docs/media/replik-tr.mp4) gördüğün akışı aşağıda uygulamanın kendi ekranlarıyla adım adım inceleyebilirsin.
+[26 saniyelik filmde](https://perscopez.github.io/replik/tr.mp4) gördüğün akışı aşağıda uygulamanın kendi ekranlarıyla adım adım inceleyebilirsin.
 
-[![Replik’in tıklanabilir altyazıları](docs/media/replik-tr-still.webp)](docs/media/replik-tr.mp4)
+[![Replik’in tıklanabilir altyazıları](https://perscopez.github.io/replik/replik-tr-still.webp)](https://perscopez.github.io/replik/tr.mp4)
 
 ## 1. Videoda kelimeye bak
 
@@ -16,7 +16,7 @@ YouTube ve uyumlu oynatıcılarda Almanca altyazılara Türkçe, İngilizce veya
 
 | Tıklanabilir altyazı | Kelime kartı |
 |---|---|
-| ![Tıklanabilir altyazı](docs/media/film-tr.webp) | ![Altyazıda kelime kartı](docs/media/card-tr.webp) |
+| ![Tıklanabilir altyazı](https://perscopez.github.io/replik/film-tr.webp) | ![Altyazıda kelime kartı](https://perscopez.github.io/replik/card-tr.webp) |
 
 ## 2. Kendi filmini aç
 
@@ -24,19 +24,19 @@ YouTube ve uyumlu oynatıcılarda Almanca altyazılara Türkçe, İngilizce veya
 
 Uygun dil paketleri kurulu Apple cihazlarında altyazı yoksa konuşma tanıma kullanılabilir. Chrome’da Apple’ın konuşma tanıma özelliği için isteğe bağlı macOS köprüsü gerekir.
 
-![Replik’in yerel film oynatıcısı dahil dört oynatma örneği](docs/media/where-tr.webp)
+![Replik’in yerel film oynatıcısı dahil dört oynatma örneği](https://perscopez.github.io/replik/where-tr.webp)
 
 ## 3. Metin ve web sayfası oku
 
 Bir web sayfasında `⌥⇧Z` kısayolunu, iPhone veya iPad’de **Sayfayı oku** seçeneğini kullan. Kaydettiğin yazıları, yapıştırdığın metinleri ve video dökümlerini çevrimdışı okuyabilirsin.
 
-![Okuyucuda kelime seçimi ve sözlük kartı](docs/screenshots/demo-reader.gif)
+![Okuyucuda kelime seçimi ve sözlük kartı](https://perscopez.github.io/replik/demo-reader.gif)
 
 Kartta Türkçe anlam, telaffuz, çoğul veya fiil çekimleri, birleşik kelimenin parçaları ve cümleye ilişkin dil bilgisi notlarını incele. Zaman damgalı dökümde bir satırdan videodaki ana dönebilirsin.
 
 | Makale | Kelime kartı | Video dökümü |
 | --- | --- | --- |
-| ![Okuyucuda makale](docs/screenshots/05-reader-article.png) | ![Okuyucuda sözlük](docs/screenshots/06-reader-word-card.png) | ![Zaman damgalı metin](docs/screenshots/07-reader-transcript.png) |
+| ![Okuyucuda makale](https://perscopez.github.io/replik/05-reader-article.webp) | ![Okuyucuda sözlük](https://perscopez.github.io/replik/06-reader-word-card.webp) | ![Zaman damgalı metin](https://perscopez.github.io/replik/07-reader-transcript.webp) |
 
 ## 4. Replik Defteri
 
@@ -46,12 +46,12 @@ Kartta Türkçe anlam, telaffuz, çoğul veya fiil çekimleri, birleşik kelimen
 - **Kitaplık:** Videolar, filmler, sayfalar ve metinler.
 - **Keşfet:** Seviyeye göre kanal ve belgeseller.
 
-![Keşfet](docs/screenshots/13-notebook-discover.png)
+![Keşfet](https://perscopez.github.io/replik/13-notebook-discover.webp)
 
 <details>
 <summary><strong>Ayarlar</strong> · Dil paketleri, altyazı görünümü, ses, site izinleri, Wortgarten ve yedekler</summary>
 
-![Defter ayarları](docs/screenshots/14-notebook-settings.png)
+![Defter ayarları](https://perscopez.github.io/replik/14-notebook-settings.webp)
 
 </details>
 
@@ -59,7 +59,7 @@ Kartta Türkçe anlam, telaffuz, çoğul veya fiil çekimleri, birleşik kelimen
 
 `⌘K` veya `/` ile sözlükte, sahnelerde ve kelimelerinde ara. Uzantının menüsünden son kelimelerini dinle, sayfayı okuyucuda aç ve Wortgarten’ın bağlantı durumuna bak.
 
-![Araç çubuğu](docs/screenshots/16-toolbar-popup.png)
+![Araç çubuğu](https://perscopez.github.io/replik/16-toolbar-popup.webp)
 
 ## 6. Çevrimdışı çalışma ve Wortgarten
 

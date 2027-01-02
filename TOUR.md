@@ -2,9 +2,9 @@
 
 [← Replik](README.md) · [Türkçe](TOUR.tr.md) · [Notebook](#4-replik-notebook) · [Shortcuts](#keyboard-shortcuts) · [Installation](#installation)
 
-These screenshots show the **actual Turkish interface**. To see the same workflow with English annotations, [watch the short film](docs/media/replik-en.mp4).
+These screenshots show the **actual Turkish interface**. To see the same workflow with English annotations, [watch the short film](https://perscopez.github.io/replik/en.mp4).
 
-[![Preview: clickable subtitles with Replik](docs/media/replik-en-still.webp)](docs/media/replik-en.mp4)
+[![Preview: clickable subtitles with Replik](https://perscopez.github.io/replik/replik-en-still.webp)](https://perscopez.github.io/replik/en.mp4)
 
 ## Features
 
@@ -19,7 +19,7 @@ On YouTube and compatible web video players, Replik overlays clickable German su
 
 | Clickable subtitles | Word card |
 |---|---|
-| ![Clickable video subtitles](docs/media/film-en.webp) | ![Word card on a subtitle](docs/media/card-en.webp) |
+| ![Clickable video subtitles](https://perscopez.github.io/replik/film-en.webp) | ![Word card on a subtitle](https://perscopez.github.io/replik/card-en.webp) |
 
 ---
 
@@ -31,7 +31,7 @@ Open video (`mp4`, `mkv`, `mov`, `webm`) or audio files directly from your disk 
 - On supported Apple devices with the required language packs, on-device transcription can supply missing subtitles. Chrome needs the optional native bridge for Apple speech recognition.
 - Playback is local. Replik does not upload the movie to study it. Codec support varies by browser.
 
-![Four playback examples including Replik’s local movie player](docs/media/where-en.webp)
+![Four playback examples including Replik’s local movie player](https://perscopez.github.io/replik/where-en.webp)
 
 ---
 
@@ -39,14 +39,14 @@ Open video (`mp4`, `mkv`, `mov`, `webm`) or audio files directly from your disk 
 
 Press `⌥⇧Z` (or tap **Sayfayı oku** on iPhone/iPad) to turn any German web page into an interactive reading surface, or read saved articles, pasted text, and video transcripts offline in Replik's Reader.
 
-![Replik reader and word card demo](docs/screenshots/demo-reader.gif)
+![Replik reader and word card demo](https://perscopez.github.io/replik/demo-reader.gif)
 
 - **Rich word card:** Turkish definition, article, pronunciation, plural/verb inflections, compound-word breakdown, and contextual sentence grammar notes (e.g., *Akkusativ* case notes).
 - **Timestamped video transcripts:** Review saved video transcripts paragraph by paragraph with toggleable Turkish translations and jump-to-timestamp links.
 
 | Interactive article view | Word card with grammar note | Video transcript with Turkish toggle |
 |---|---|---|
-| ![Reader article view](docs/screenshots/05-reader-article.png) | ![Word card in reader](docs/screenshots/06-reader-word-card.png) | ![Video transcript reader](docs/screenshots/07-reader-transcript.png) |
+| ![Reader article view](https://perscopez.github.io/replik/05-reader-article.webp) | ![Word card in reader](https://perscopez.github.io/replik/06-reader-word-card.webp) | ![Video transcript reader](https://perscopez.github.io/replik/07-reader-transcript.webp) |
 
 ---
 
@@ -60,12 +60,12 @@ Every watched video, bookmarked scene, saved word, and offline text lives in the
 - **Library (`Kitaplık`)** — Saved videos, local movies, web pages, and pasted texts.
 - **Discover (`Keşfet`)** — Curated German channels and documentaries by level.
 
-![Discover view](docs/screenshots/13-notebook-discover.png)
+![Discover view](https://perscopez.github.io/replik/13-notebook-discover.webp)
 
 <details>
 <summary><strong>Settings (<code>Ayarlar</code>)</strong> — Offline language packs, subtitle styling, voice, site rules, Wortgarten sync, and backups</summary>
 
-![Settings view](docs/screenshots/14-notebook-settings.png)
+![Settings view](https://perscopez.github.io/replik/14-notebook-settings.webp)
 
 </details>
 
@@ -76,7 +76,7 @@ Every watched video, bookmarked scene, saved word, and offline text lives in the
 - **Quick Search (`⌘K` or `/`):** Search simultaneously across your saved words, bookmarked scenes, and the bundled offline dictionary.
 - **Toolbar Popup (`⌥⇧X`):** Instant search, one-click page reader, local movie launcher, recent words with pronunciation, and [Wortgarten](https://github.com/perscopez/wortgarten-showcase) sync status.
 
-![Toolbar popup](docs/screenshots/16-toolbar-popup.png)
+![Toolbar popup](https://perscopez.github.io/replik/16-toolbar-popup.webp)
 
 ---
 
