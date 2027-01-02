@@ -1,17 +1,52 @@
 # Replik
 
-A Safari and Chrome extension for learning German from subtitles and web pages. Click a word to see what it means, then save it for later.
+**Learn German while you watch.** Point at a word in the subtitles on YouTube, a movie or TV site, or a video on your computer. Replik shows what it means in that line.
 
-![Replik showing a word card in its reader](docs/screenshots/06-word-card.png)
+[**Watch with sound · 0:26**](docs/media/replik-en.mp4) · [Captions](docs/media/replik-en.vtt) · [Install](#installation) · [Feature tour](TOUR.md) · [Türkçe](README.tr.md)
 
-[Reader demo](docs/screenshots/reader-demo.gif) · [Reader view](docs/screenshots/05-reader.png) · [Wortgarten companion](https://github.com/perscopez/wortgarten-showcase)
+<a href="docs/media/replik-en.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/replik-en-still.webp">
+    <img src="docs/media/replik-en.webp" width="100%" alt="Replik links Ruf and an in a subtitle, saves the line and sends it to a Wortgarten exercise. Play the English film.">
+  </picture>
+</a>
 
-## Install from source
+Replik is a **Safari and Chrome extension** for Turkish speakers learning German. The menus are in Turkish. Subtitle translations are available in Turkish, English and French. The English film and walkthrough below use translated interface captures.
 
-- **Safari on Mac:** run `app/build.sh`, open Replik, then enable it in Safari’s extension settings. Unsigned builds need Safari’s developer override.
-- **Safari on iPhone or iPad:** see the [device setup](REFERENCE.md#safari-iphone--ipad).
-- **Chrome 123+:** run `chrome/build.sh`, then load `chrome/dist/` as an unpacked extension at `chrome://extensions`.
+## Two letters change the whole line
 
-See the [project reference](REFERENCE.md) for website permissions, syncing, shortcuts, and privacy.
+**Ruf mich!** means “Call out to me!” Add **an** at the end and **Ruf mich an!** means “Call me on the phone!”
 
-[MIT for source code](LICENSE) · [Dictionary and third-party notices](NOTICE)
+| 1. Point at **Ruf** | 2. Save **anrufen** | 3. Recall **Ruf** |
+| :---: | :---: | :---: |
+| ![Ruf and an light up together over the video](docs/media/film-en.webp) | ![Word card with the verb forms and the original sentence](docs/media/card-en.webp) | ![Wortgarten accepts Ruf in the same sentence](docs/media/exercise-en.webp) |
+
+Replik highlights both halves of the verb. Open the card to hear the word, check its forms and save the sentence. With [Wortgarten](https://github.com/perscopez/wortgarten-showcase) connected, that same line becomes a question: **___ mich an!**
+
+## Where can I use it?
+
+![The same line on YouTube, a movie site, a TV series site and a local video in Replik](docs/media/where-en.webp)
+
+- **YouTube and compatible streaming sites:** replay one line with `S`, slow it down with `Shift + S`, or open the transcript with `P`. The extension needs access to the site and its player. The sites in the film are illustrative.
+- **Your own files:** choose **Film aç** to open a video. Use an embedded subtitle track or add an SRT or VTT file. Playback depends on the browser’s codec support.
+- **Articles and transcripts:** look up words on a web page or save a passage to read offline. Press `B` during playback to bookmark a line and its scene in the [notebook](TOUR.md#4-replik-notebook).
+
+[Explore the interface and shortcuts →](TOUR.md) · [All keyboard shortcuts](TOUR.md#keyboard-shortcuts)
+
+## Installation
+
+Build from the repository root. Grant the extension access to the sites where you want to study.
+
+| Browser | Setup |
+| --- | --- |
+| Chrome 123+ | Run `chrome/build.sh`. Open `chrome://extensions`, turn on **Developer mode**, then **Load unpacked** → `chrome/dist/`. |
+| Safari on Mac | Run `app/build.sh`, open `~/Applications/Replik.app` once, then enable it in **Safari → Settings → Extensions**. For an unsigned build, see [Safari setup](REFERENCE.md#safari-mac). |
+| Safari on iPhone or iPad | Follow the [device setup guide](REFERENCE.md#safari-iphone--ipad) for signing and installation. |
+
+**Try one line:** start a German video, hover over a subtitle or tap a word, then save the card. Your dictionary and notebook work locally. Watching streams still requires internet access.
+
+### Connect Wortgarten (optional)
+
+[Open Wortgarten](https://wortgarten-beta.vercel.app) to study without an extension. To sync saved German words, configure Replik for the same Wortgarten instance **before building**. Use `extension/wortgarten.example.json` as the template for `extension/wortgarten.json`, then sign in to the same account from the Replik toolbar. Sync sends saved vocabulary and its study context to that account, not the video file.
+
+[Setup and development](REFERENCE.md) · [Privacy and data](REFERENCE.md#privacy--data) · [MIT for code](LICENSE) · [Dictionary licenses](NOTICE) · [Credits](TOUR.md#credits--license)
